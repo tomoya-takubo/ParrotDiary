@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { X, Calendar, Clock, Edit2, ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './DiaryModal.module.css';
 
@@ -29,6 +30,17 @@ type DiaryModalProps = {
 };
 
 /**
+ * 日付をyyyy年MM月dd日形式にフォーマットする関数
+ */
+const formatDateToJapanese = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+
+  return `${year}年${month}月${day}日`;
+};
+
+/**
  * 日記モーダルコンポーネント
  * 日記エントリーを表示し、ナビゲーション機能を提供する
  */
@@ -43,17 +55,6 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
 }) => {
   // ローディングインジケーター表示のための状態
   const [isLoading, setIsLoading] = useState(false);
-
-  /**
-   * 日付をyyyy年MM月dd日形式にフォーマットする関数
-   */
-  const formatDateToJapanese = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-
-    return `${year}年${month}月${day}日`;
-  };
 
   /**
    * モーダルのオーバーレイをクリックした時のハンドラ
@@ -94,7 +95,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
    * 前日へナビゲートする関数
    * 現在の日付から1日前の日付を計算し、親コンポーネントに通知
    */
-  const navigateToPreviousDay = () => {
+  const navigateToPreviousDay = useCallback(() => {
     if (isLoading) return; // ローディング中は操作を無効化
 
     console.log('前日ボタンがクリックされました');
@@ -137,13 +138,13 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
       console.error('日付変換エラー:', e);
       setIsLoading(false);
     }
-  };
+  }, [isLoading, date, onDateChange]);
 
   /**
    * 翌日へナビゲートする関数
    * 現在の日付から1日後の日付を計算し、今日より未来でなければ親コンポーネントに通知
    */
-  const navigateToNextDay = () => {
+  const navigateToNextDay = useCallback(() => {
     if (isLoading) return; // ローディング中は操作を無効化
 
     console.log('翌日ボタンがクリックされました');
@@ -193,7 +194,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
       console.error('日付変換エラー:', e);
       setIsLoading(false);
     }
-  };
+  }, [isLoading, date, onDateChange]);
 
   /**
    * 日付変更が完了したときの処理
@@ -226,7 +227,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, date]);
+  }, [isOpen, navigateToPreviousDay, navigateToNextDay, onClose]);
 
   // モーダルが閉じているときは何も表示しない
   if (!isOpen) return null;
@@ -366,7 +367,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
                     {entry.parrots && entry.parrots.length > 0 ? (
                       <div className={styles.parrotContainer}>
                         {entry.parrots.map((parrot, parrotIndex) => (
-                          <img
+                          <Image
                             key={parrotIndex}
                             src={parrot}
                             alt={`Parrot ${parrotIndex + 1}`}

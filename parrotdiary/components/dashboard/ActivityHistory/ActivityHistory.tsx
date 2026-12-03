@@ -240,7 +240,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
       entry_id: dbEntry.entry_id,
       parrots // パロット情報を追加
     };
-  }, [user?.id]);
+  }, []);
 
   /**
    * 月を変更する関数
@@ -512,7 +512,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
         setShowModal(true);
       }
     }
-  }, [user?.id, onCellClick, isGachaOpen, entriesByDate]);
+  }, [onCellClick, isGachaOpen, entriesByDate, convertToModalEntry]);
 
   /**
    * モーダルを閉じるハンドラー

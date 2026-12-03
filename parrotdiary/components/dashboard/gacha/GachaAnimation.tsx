@@ -199,6 +199,82 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
   const modalContentRef = useRef<HTMLDivElement>(null);
   const firstFocusableElementRef = useRef<HTMLButtonElement>(null);
 
+  /**
+   * 初期チケットレコードを作成
+   */
+  const createInitialTicketRecord = useCallback(async () => {
+    if (!user) return;
+
+    try {
+      const { error } = await supabase
+        .from('gacha_tickets')
+        .insert([
+          {
+            user_id: user.id,
+            ticket_count: 5, // 初期チケット数
+            last_updated: getJSTISOString()
+          }
+        ]);
+
+      if (error) {
+        console.error('チケット初期化エラー:', error);
+        setError(`チケットの初期化に失敗しました: ${error.message}`);
+        return;
+      }
+
+      console.log('チケットを初期化しました');
+      setTickets(5);
+    } catch (err) {
+      console.error('チケット初期化中のエラー:', err);
+      setError(`予期せぬエラーが発生しました: ${(err as Error).message}`);
+    }
+  }, [user]);
+
+  /**
+   * ユーザーのチケット情報を取得
+   */
+  const fetchTickets = useCallback(async () => {
+    if (!user) {
+      console.error('ユーザーがログインしていません');
+      setError('ガチャを利用するにはログインが必要です');
+      return;
+    }
+
+    try {
+      console.log('チケット情報を取得中...');
+      console.log('ユーザーID:', user.id);
+
+      const { data, error } = await supabase
+        .from('gacha_tickets')
+        .select('ticket_count, last_updated')
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) {
+        console.error('チケット情報取得エラー:', error);
+        if (error.code === 'PGRST116') {
+          // レコードがない場合は初期レコードを作成
+          await createInitialTicketRecord();
+          return;
+        }
+        setError(`チケット情報の取得に失敗しました: ${error.message}`);
+        return;
+      }
+
+      console.log('取得したチケット情報:', data);
+      if (data) {
+        // チケット数を状態に設定
+        setTickets(data.ticket_count);
+      } else {
+        // レコードがない場合は初期レコードを作成
+        await createInitialTicketRecord();
+      }
+    } catch (err) {
+      console.error('チケット情報取得中のエラー:', err);
+      setError(`予期せぬエラーが発生しました: ${(err as Error).message}`);
+    }
+  }, [user, createInitialTicketRecord]);
+
   // isOpenが変更された時の処理
   useEffect(() => {
     if (isOpen) {
@@ -255,7 +331,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         document.removeEventListener('visibilitychange', handleVisibilityChange);
       };
     }
-  }, [isOpen, user]);
+  }, [isOpen, user, fetchTickets]);
 
   // GIF URLを初期化
   useEffect(() => {
@@ -330,82 +406,6 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
    */
   const getSingleGifUrl = (folder: string, fileName: string) => {
     return supabase.storage.from('Parrots').getPublicUrl(`${folder}/${fileName}`).data.publicUrl;
-  };
-
-  /**
-   * ユーザーのチケット情報を取得
-   */
-  const fetchTickets = async () => {
-    if (!user) {
-      console.error('ユーザーがログインしていません');
-      setError('ガチャを利用するにはログインが必要です');
-      return;
-    }
-
-    try {
-      console.log('チケット情報を取得中...');
-      console.log('ユーザーID:', user.id);
-
-      const { data, error } = await supabase
-        .from('gacha_tickets')
-        .select('ticket_count, last_updated')
-        .eq('user_id', user.id)
-        .single();
-
-      if (error) {
-        console.error('チケット情報取得エラー:', error);
-        if (error.code === 'PGRST116') {
-          // レコードがない場合は初期レコードを作成
-          await createInitialTicketRecord();
-          return;
-        }
-        setError(`チケット情報の取得に失敗しました: ${error.message}`);
-        return;
-      }
-
-      console.log('取得したチケット情報:', data);
-      if (data) {
-        // チケット数を状態に設定
-        setTickets(data.ticket_count);
-      } else {
-        // レコードがない場合は初期レコードを作成
-        await createInitialTicketRecord();
-      }
-    } catch (err) {
-      console.error('チケット情報取得中のエラー:', err);
-      setError(`予期せぬエラーが発生しました: ${(err as Error).message}`);
-    }
-  };
-
-  /**
-   * 初期チケットレコードを作成
-   */
-  const createInitialTicketRecord = async () => {
-    if (!user) return;
-
-    try {
-      const { error } = await supabase
-        .from('gacha_tickets')
-        .insert([
-          {
-            user_id: user.id,
-            ticket_count: 5, // 初期チケット数
-            last_updated: getJSTISOString()
-          }
-        ]);
-
-      if (error) {
-        console.error('チケット初期化エラー:', error);
-        setError(`チケットの初期化に失敗しました: ${error.message}`);
-        return;
-      }
-
-      console.log('チケットを初期化しました');
-      setTickets(5);
-    } catch (err) {
-      console.error('チケット初期化中のエラー:', err);
-      setError(`予期せぬエラーが発生しました: ${(err as Error).message}`);
-    }
   };
 
   /**
