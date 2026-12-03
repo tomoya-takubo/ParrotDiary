@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { fetchAllRows, fetchRowsByIds } from '@/lib/fetchAll';
 
 /**
  * 日記エントリーの型定義
@@ -67,62 +68,63 @@ interface TagData {
 export const diaryService = {
 
   /**
-   * ユーザーの日記エントリーを取得
+   * ユーザーの日記エントリーを全件取得（新しい順）
    * @param userId ユーザーID
-   * @param limit 取得件数（デフォルト100件）
    * @returns 日記エントリーの配列
    */
-  async getUserDiaryEntries(userId: string, limit = 100): Promise<DiaryEntry[]> {
+  async getUserDiaryEntries(userId: string): Promise<DiaryEntry[]> {
     try {
       console.log('DiaryService: ユーザー日記エントリー取得開始', { userId });
 
-      // 最初に日記エントリーを取得
-      const { data: entriesData, error: entriesError } = await supabase
-        .from('diary_entries')
-        .select(`
-          entry_id,
-          user_id,
-          created_at,
-          updated_at,
-          line1,
-          line2,
-          line3
-        `)
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(limit);
-
-      if (entriesError) {
-        console.error('DiaryService: 日記エントリー取得エラー', entriesError);
-        throw entriesError;
-      }
+      // 日記エントリーを全件取得（1000件を超える場合もページングして取得）
+      const entriesData = await fetchAllRows<DiaryEntryData>((from, to) =>
+        supabase
+          .from('diary_entries')
+          .select(`
+            entry_id,
+            user_id,
+            created_at,
+            updated_at,
+            line1,
+            line2,
+            line3
+          `)
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .order('entry_id', { ascending: false })
+          .range(from, to)
+      );
 
       // 結果が空の場合は早期リターン
-      if (!entriesData || entriesData.length === 0) {
+      if (entriesData.length === 0) {
         return [];
       }
 
       console.log(`DiaryService: ${entriesData.length}件の日記エントリーを取得`);
 
-      // 型アサーションを使用して正しい型に変換
-      const typedEntriesData = entriesData as DiaryEntryData[];
+      const typedEntriesData = entriesData;
 
       // エントリーIDの配列を作成
       const entryIds = typedEntriesData.map(entry => entry.entry_id);
 
-      // タグ使用履歴を取得
-      const { data: tagUsagesData, error: tagUsagesError } = await supabase
-        .from('tag_usage_histories')
-        .select(`
-          entry_id,
-          tag_id,
-          tags (
-            name
-          )
-        `)
-        .in('entry_id', entryIds);
-
-      if (tagUsagesError) {
+      // タグ使用履歴を取得（IDを分割して問い合わせる）
+      let tagUsagesData: TagUsageData[] | null = null;
+      try {
+        tagUsagesData = await fetchRowsByIds<TagUsageData>(entryIds, (chunk, from, to) =>
+          supabase
+            .from('tag_usage_histories')
+            .select(`
+              entry_id,
+              tag_id,
+              tags (
+                name
+              )
+            `)
+            .in('entry_id', chunk)
+            .order('history_id', { ascending: true })
+            .range(from, to)
+        );
+      } catch (tagUsagesError) {
         console.error('DiaryService: タグ使用履歴取得エラー', tagUsagesError);
         // タグ情報がなくても日記は返せるので、空のタグ配列で続行
       }
@@ -181,47 +183,40 @@ export const diaryService = {
     try {
       console.log('DiaryService: ユーザータグ取得開始', { userId });
 
-      // まずユーザーのタグ使用履歴を取得
-      const { data: usageData, error: usageError } = await supabase
-        .from('tag_usage_histories')
-        .select(`
-          tag_id
-        `)
-        .eq('user_id', userId);
-
-      if (usageError) {
-        console.error('DiaryService: タグ使用履歴取得エラー', usageError);
-        throw usageError;
-      }
-
-      // 使用されているタグIDがない場合は早期リターン
-      if (!usageData || usageData.length === 0) {
-        return [];
-      }
-
       // 型変換
       interface TagUsage {
         tag_id: string;
       }
 
-      const typedUsageData = usageData as TagUsage[];
+      // まずユーザーのタグ使用履歴を全件取得（使用回数を正しく数えるため）
+      const typedUsageData = await fetchAllRows<TagUsage>((from, to) =>
+        supabase
+          .from('tag_usage_histories')
+          .select(`
+            tag_id
+          `)
+          .eq('user_id', userId)
+          .order('history_id', { ascending: true })
+          .range(from, to)
+      );
+
+      // 使用されているタグIDがない場合は早期リターン
+      if (typedUsageData.length === 0) {
+        return [];
+      }
 
       // タグIDの配列を作成し、重複を除去
       const tagIds = [...new Set(typedUsageData.map(usage => usage.tag_id))];
 
-      // タグ情報を取得
-      const { data: tagsData, error: tagsError } = await supabase
-        .from('tags')
-        .select('tag_id, name')
-        .in('tag_id', tagIds);
-
-      if (tagsError) {
-        console.error('DiaryService: タグ情報取得エラー', tagsError);
-        throw tagsError;
-      }
-
-      // 型変換
-      const typedTagsData = tagsData as TagData[];
+      // タグ情報を取得（IDを分割して問い合わせる）
+      const typedTagsData = await fetchRowsByIds<TagData>(tagIds, (chunk, from, to) =>
+        supabase
+          .from('tags')
+          .select('tag_id, name')
+          .in('tag_id', chunk)
+          .order('tag_id', { ascending: true })
+          .range(from, to)
+      );
 
       // タグの使用回数をカウント
       const tagCounts: Record<string, number> = {};

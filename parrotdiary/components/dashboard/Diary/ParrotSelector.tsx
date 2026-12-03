@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { fetchRowsByIds } from '@/lib/fetchAll';
 import styles from './ParrotSelector.module.css';
 
 /**
@@ -787,27 +788,31 @@ export const getParrotsForEntries = async (
   const ids = entryIds.filter(Boolean).map(String);
   if (ids.length === 0) return result;
 
-  // エントリーに関連付けられたパロットIDを一括取得
-  const { data: iconData, error: iconError } = await supabase
-    .from('diary_parrot_icons')
-    .select('entry_id, parrot_id, position')
-    .in('entry_id', ids)
-    .order('position', { ascending: true });
-
-  if (iconError) throw iconError;
-  if (!iconData || iconData.length === 0) return result;
+  // エントリーに関連付けられたパロットIDを一括取得（IDを分割して問い合わせる）
+  const iconData = await fetchRowsByIds<{ entry_id: string; parrot_id: string }>(ids, (chunk, from, to) =>
+    supabase
+      .from('diary_parrot_icons')
+      .select('entry_id, parrot_id')
+      .in('entry_id', chunk)
+      .order('position', { ascending: true })
+      .order('icon_id', { ascending: true })
+      .range(from, to)
+  );
+  if (iconData.length === 0) return result;
 
   // パロットIDから画像URLを一括取得
   const parrotIds = [...new Set(iconData.map(icon => String(icon.parrot_id)))];
-  const { data: parrotData, error: parrotError } = await supabase
-    .from('parrots')
-    .select('parrot_id, image_url')
-    .in('parrot_id', parrotIds);
-
-  if (parrotError) throw parrotError;
+  const parrotData = await fetchRowsByIds<{ parrot_id: string; image_url: string | null }>(parrotIds, (chunk, from, to) =>
+    supabase
+      .from('parrots')
+      .select('parrot_id, image_url')
+      .in('parrot_id', chunk)
+      .order('parrot_id', { ascending: true })
+      .range(from, to)
+  );
 
   const urlById = new Map<string, string>();
-  (parrotData || []).forEach(parrot => {
+  parrotData.forEach(parrot => {
     if (parrot.image_url) urlById.set(String(parrot.parrot_id), String(parrot.image_url));
   });
 
