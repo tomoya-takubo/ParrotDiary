@@ -322,7 +322,7 @@
 /* 選択済みタグ */
 .selectedTag {
   padding: 6px 12px;
-  background-color: #f0f7ff; 
+  background-color: #f0f7ff;
   color: #0284c7;
   border: none;
   border-radius: 9999px;
@@ -538,25 +538,25 @@
     padding: 16px;
     margin: 0 16px;
   }
-  
+
   .inputGroup {
     gap: 4px;
   }
-  
+
   .textInput {
     padding: 8px 40px 8px 8px; /* 右側の余白を減らす */
     font-size: 14px;
   }
-  
+
   .charCount {
     right: 8px;
   }
-  
+
   /* タグセクションのレイアウト調整 */
   .selectedTagsContainer, .frequentTagsList {
     gap: 6px;
   }
-  
+
   /* 選択済みタグ */
   .selectedTag {
     padding: 4px 8px;
@@ -564,7 +564,7 @@
     gap: 4px;
     height: 24px; /* タブレット表示では高さを少し小さく */
   }
-  
+
   /* よく使うタグ */
   .frequentTag {
     padding: 4px 8px;
@@ -590,31 +590,31 @@
     margin: 0 8px;
     max-height: 90vh;
   }
-  
+
   .modalTitle {
     font-size: 16px;
   }
-  
+
   .closeButton {
     top: 8px;
     right: 8px;
   }
-  
+
   /* パロット選択セクションをスマホに対応 */
   .modalParrotSection {
     padding-top: 12px;
   }
-  
+
   .parrotOption {
     width: 32px;
     height: 32px;
   }
-  
+
   .selectedParrotItem {
     width: 32px;
     height: 32px;
   }
-  
+
   .removeParrotButton {
     width: 16px;
     height: 16px;
@@ -630,7 +630,7 @@
     height: 22px; /* スマホでさらに小さく */
     line-height: 1; /* 行の高さを最小に */
   }
-  
+
   .frequentTag {
     padding: 3px 6px;
     font-size: 11px;
@@ -650,32 +650,32 @@
     padding: 2px;
     border-width: 1px; /* ボーダーも薄く */
   }
-  
+
   .selectedParrotItem {
     width: 30px;
     height: 30px;
   }
-  
+
   /* パロットセレクションエリアの調整 */
   .modalParrotSection {
     padding-top: 10px;
     gap: 8px;
   }
-  
+
   /* タグ削除ボタンをコンパクトに */
   .removeTagButton {
     padding: 1px;
     width: 14px;
     height: 14px;
   }
-  
+
   .removeTagButton svg {
     width: 10px;
     height: 10px;
   }
-  
+
   /* タグコンテナの間隔調整 */
-  .selectedTagsContainer, 
+  .selectedTagsContainer,
   .frequentTagsList {
     gap: 4px; /* より密集させる */
   }

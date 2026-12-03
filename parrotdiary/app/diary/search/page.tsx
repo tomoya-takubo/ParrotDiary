@@ -28,16 +28,16 @@ export default function DiarySearchPage() {
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
   const supabase = createClientComponentClient();
-  
+
   // ユーザー情報と読み込み状態
   const [loading, setLoading] = useState(true);                // 認証処理の読み込み状態
   const [effectiveUserId, setEffectiveUserId] = useState<string | null>(null); // 有効なユーザーID
   const [dataLoaded, setDataLoaded] = useState(false);         // データ読み込み完了フラグ
   const [minLoadingTimeElapsed, setMinLoadingTimeElapsed] = useState(false); // 最低表示時間経過フラグ
-  
+
   // DiarySearchコンポーネントへの参照
   const diarySearchRef = useRef<DiarySearchRef | null>(null);
-  
+
   // 両方の条件（データロード完了 AND 最低表示時間経過）が満たされるまでローディング画面を表示
   const shouldShowLoading = loading || !effectiveUserId || !dataLoaded || !minLoadingTimeElapsed;
 
@@ -49,28 +49,28 @@ export default function DiarySearchPage() {
       try {
         setLoading(true);
         console.log('認証状態確認開始');
-        
+
         // AuthContextのユーザー情報を優先して使用
         if (!authLoading && user) {
           console.log('AuthContextからユーザー情報取得:', user.id);
           setEffectiveUserId(user.id);
           return;
         }
-        
+
         // AuthContextでユーザーが取得できない場合は、遅延を入れる
         await new Promise(resolve => setTimeout(resolve, 2000));
-        
+
         // Supabaseから直接確認
         console.log('Supabaseから直接セッション確認');
         const { data: { session } } = await supabase.auth.getSession();
-        
+
         if (session?.user) {
           // すでにログイン済みの場合
           console.log('Supabaseセッションからユーザー情報取得:', session.user.id);
           setEffectiveUserId(session.user.id);
           return;
         }
-        
+
         console.log('認証情報なし - リダイレクト必要');
         // リダイレクト処理は別のuseEffectで行う
       } catch (error) {
@@ -79,14 +79,14 @@ export default function DiarySearchPage() {
         setLoading(false);
       }
     };
-    
+
     // 初期化処理の実行
     initializeAuth();
-    
+
     // 認証状態変更リスナーの設定
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('認証状態変更イベント:', event, session?.user?.id || 'なし');
-      
+
       if (event === 'SIGNED_IN') {
         if (session?.user) {
           console.log('ログイン検出:', session.user.id);
@@ -98,13 +98,13 @@ export default function DiarySearchPage() {
         router.push('/');
       }
     });
-    
+
     // クリーンアップ関数
     return () => {
       authListener?.subscription.unsubscribe();
     };
   }, [user, authLoading, router, supabase.auth]);
-  
+
   /**
    * 最低表示時間のタイマー設定
    * ユーザー体験のためにローディング画面を少なくとも3秒間表示する
@@ -118,7 +118,7 @@ export default function DiarySearchPage() {
 
     return () => clearTimeout(timer);
   }, []);
-  
+
   /**
    * リダイレクト処理
    * ログインしていない場合はホームページにリダイレクト
@@ -129,7 +129,7 @@ export default function DiarySearchPage() {
         console.log('未認証状態確認 - リダイレクト実行');
         router.push('/');
       }, 500);
-      
+
       return () => clearTimeout(timer);
     }
   }, [loading, effectiveUserId, router]);
@@ -156,17 +156,17 @@ export default function DiarySearchPage() {
           <p className={styles.loadingText}>日記データを読み込み中...</p>
           <p className={styles.loadingSubtext}>お気に入りの日記がもうすぐ表示されます</p>
         </div>
-        
+
         {/* 不可視のDiarySearchコンポーネントを背後でレンダリングしてデータを先読み */}
         {effectiveUserId && (
           <div style={{ visibility: 'hidden', position: 'absolute', left: '-9999px', height: '0px', overflow: 'hidden' }}>
-            <DiarySearch 
-              initialUserId={effectiveUserId} 
+            <DiarySearch
+              initialUserId={effectiveUserId}
               ref={diarySearchRef}
               onDataLoaded={() => {
                 console.log('DiarySearch: データロード完了通知を受信');
                 setDataLoaded(true);
-              }} 
+              }}
               preloadData={true}
             />
           </div>
@@ -174,7 +174,7 @@ export default function DiarySearchPage() {
       </div>
     );
   }
-  
+
   /**
    * メインコンテンツのレンダリング
    * ユーザーIDがある場合のみ日記検索コンポーネントを表示
@@ -182,8 +182,8 @@ export default function DiarySearchPage() {
   if (effectiveUserId) {
     // diarySearchRefから取得したデータを新しいコンポーネントインスタンスに渡す
     return (
-      <DiarySearch 
-        initialUserId={effectiveUserId} 
+      <DiarySearch
+        initialUserId={effectiveUserId}
         preloadData={false}
         // 重要: ここでデータが本当に完全に読み込まれたことを確認する
         initialEntries={diarySearchRef.current?.isDataLoaded() ? (diarySearchRef.current?.getEntries() || []) : []}

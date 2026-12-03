@@ -95,10 +95,10 @@ export default function Dashboard() {
   /**
    * 合計XPからレベル情報を計算
    */
-  const calculateLevelInfo = React.useCallback((totalXp: number, currentLevel: number): { 
-    level: number, 
-    currentXP: number, 
-    nextLevelXP: number 
+  const calculateLevelInfo = React.useCallback((totalXp: number, currentLevel: number): {
+    level: number,
+    currentXP: number,
+    nextLevelXP: number
   } => {
     const level = currentLevel;
     let accumulatedXp = 0;
@@ -219,7 +219,7 @@ export default function Dashboard() {
           // ダッシュボード表示時にストリーク情報を取得
           console.log('ダッシュボード: ストリーク情報取得開始:', user.id);
           const streakData = await getStreakData(user.id);
-          
+
           if (streakData) {
             loginStreak = streakData.login_streak_count;
             console.log('ダッシュボード: ストリーク情報取得完了:', {
@@ -227,7 +227,7 @@ export default function Dashboard() {
               maxStreak: streakData.login_max_streak,
               lastLoginDate: streakData.last_login_date
             });
-            
+
           } else {
             console.warn('ダッシュボード: ストリーク情報取得に失敗');
           }
@@ -351,7 +351,7 @@ export default function Dashboard() {
           <h1 className={styles.appTitle}>ぱろっとだいありー</h1>
           <div className={styles.navButtons}>
             {/* ログアウトボタン */}
-            <button 
+            <button
               className={`${styles.navButton}`}
               onClick={handleLogout}
               disabled={isLoggingOut}
@@ -361,7 +361,7 @@ export default function Dashboard() {
             </button>
             <div className={styles.divider}></div>
             {/* パロットコレクションボタン */}
-            <button 
+            <button
               className={`${styles.navButton} ${styles.primaryButton}`}
               onClick={() => router.push('/collection')}
             >
@@ -378,25 +378,25 @@ export default function Dashboard() {
             <div className={styles.levelProgress}>
               <div className={styles.levelInfo}>
                 <span>
-                  {isLoadingUserStatus 
-                    ? 'ロード中...' 
+                  {isLoadingUserStatus
+                    ? 'ロード中...'
                     : `Level ${userStatus.level}`
                   }
                 </span>
                 <span>
-                  {isLoadingUserStatus 
-                    ? '' 
+                  {isLoadingUserStatus
+                    ? ''
                     : `${userStatus.currentXP} / ${userStatus.nextLevelXP} XP`
                   }
                 </span>
               </div>
               <div className={styles.progressBarContainer}>
-                <div 
+                <div
                   className={styles.progressBar}
-                  style={{ 
-                    width: isLoadingUserStatus 
-                      ? '0%' 
-                      : `${(userStatus.currentXP / userStatus.nextLevelXP) * 100}%` 
+                  style={{
+                    width: isLoadingUserStatus
+                      ? '0%'
+                      : `${(userStatus.currentXP / userStatus.nextLevelXP) * 100}%`
                   }}
                 />
               </div>
@@ -404,8 +404,8 @@ export default function Dashboard() {
 
             <div>
               {/* ガチャボタン */}
-              <button 
-                className={styles.gachaButton} 
+              <button
+                className={styles.gachaButton}
                 onClick={startGacha}
                 disabled={showGachaModal || isLoadingTickets}
               >
@@ -430,7 +430,7 @@ export default function Dashboard() {
             {/* 日記総記録数 */}
             <div className={styles.statItem}>
               <div className={styles.statHeader}>
-                <div 
+                <div
                   className={styles.statIconContainer}
                   style={{ background: 'linear-gradient(135deg, #60a5fa, #3b82f6)' }}
                 >
@@ -447,11 +447,11 @@ export default function Dashboard() {
                 {isLoadingUserStatus ? '読込中...' : diarySubtext}
               </div>
             </div>
-            
+
             {/* 継続記録 */}
             <div className={styles.statItem}>
               <div className={styles.statHeader}>
-                <div 
+                <div
                   className={styles.statIconContainer}
                   style={{ background: 'linear-gradient(135deg, #a78bfa, #8b5cf6)' }}
                 >
@@ -468,11 +468,11 @@ export default function Dashboard() {
                 {isLoadingUserStatus ? '読込中...' : streakSubtext}
               </div>
             </div>
-            
+
             {/* ランク */}
             <div className={styles.statItem}>
               <div className={styles.statHeader}>
-                <div 
+                <div
                   className={styles.statIconContainer}
                   style={{ background: rankStyle.gradient }}
                 >
@@ -491,11 +491,11 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-      
+
         {/* 活動履歴 */}
-        <ActivityHistory 
-          onCellClick={handleActivityCellClick} 
-          isGachaOpen={showGachaModal} 
+        <ActivityHistory
+          onCellClick={handleActivityCellClick}
+          isGachaOpen={showGachaModal}
           onSave={() => setRefreshKey(k => k + 1)}
           refreshKey={refreshKey}
         />

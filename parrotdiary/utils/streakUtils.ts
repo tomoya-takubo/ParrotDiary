@@ -46,13 +46,13 @@ export const formatDateToJST = (dateString: string): string => {
   if (dateString.includes('T')) {
     return dateString.split('T')[0];
   }
-  
+
   // フォールバック: 既存の形式の場合
   const date = new Date(dateString);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
-  
+
   return `${year}-${month}-${day}`;
 };
 
@@ -85,7 +85,7 @@ export const calculateDateDifference = (date1: string, date2: string): number =>
 export const updateLoginStreak = async (userId: string): Promise<StreakUpdateResult> => {
   try {
     console.log('継続記録更新開始:', { userId });
-    
+
     // 現在の継続記録データを取得
     const { data: currentStreakData, error: fetchError } = await supabase
       .from('user_streaks')
@@ -106,20 +106,20 @@ export const updateLoginStreak = async (userId: string): Promise<StreakUpdateRes
 
     const streakData = currentStreakData as StreakData;
     const today = getTodayJST();
-    
+
     // デバッグ：生の日付データを確認
     console.log('🔍 デバッグ - 生データ:', {
       raw_last_login_date: streakData.last_login_date,
       today_jst: today
     });
-    
+
     const lastLoginDate = streakData.last_login_date ? formatDateToJST(streakData.last_login_date) : null;
-    
+
     console.log('🔍 デバッグ - 変換後:', {
       formatted_last_login_date: lastLoginDate,
       today: today
     });
-    
+
     console.log('継続記録判定:', { today, lastLoginDate, currentStreak: streakData.login_streak_count });
 
     let newStreakCount = streakData.login_streak_count;
@@ -132,7 +132,7 @@ export const updateLoginStreak = async (userId: string): Promise<StreakUpdateRes
       console.log('初回ログイン検出');
     } else {
       const daysDiff = calculateDateDifference(lastLoginDate, today);
-      
+
       if (daysDiff === 0) {
         // 同日内のログイン（更新不要）
         console.log('同日内のログイン - 更新スキップ');
@@ -185,7 +185,7 @@ export const updateLoginStreak = async (userId: string): Promise<StreakUpdateRes
     }
 
     console.log('継続記録更新成功:', { newStreakCount, newMaxStreak, isNewRecord });
-    
+
     return {
       success: true,
       currentStreak: newStreakCount,

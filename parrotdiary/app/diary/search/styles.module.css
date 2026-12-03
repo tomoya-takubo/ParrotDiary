@@ -13,7 +13,7 @@
   text-align: center;
   padding: 2rem;
   background: linear-gradient(to bottom, #EFF6FF, #F5F3FF);
-  
+
   /* 画面全体を覆うための固定位置設定 */
   position: fixed;
   top: 0;

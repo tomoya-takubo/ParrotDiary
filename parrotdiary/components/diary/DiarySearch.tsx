@@ -38,9 +38,9 @@ interface DiarySearchProps {
  * @param ref コンポーネントの参照
  * @returns 日記検索コンポーネント
  */
-const DiarySearch = forwardRef(({ 
-  initialUserId, 
-  onDataLoaded, 
+const DiarySearch = forwardRef(({
+  initialUserId,
+  onDataLoaded,
   preloadData = false,
   initialEntries = [],
   initialTags = []
@@ -57,7 +57,7 @@ const DiarySearch = forwardRef(({
   const [showFilters, setShowFilters] = useState(false);
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [showAllTags, setShowAllTags] = useState(false);
-  
+
   // データ関連の状態
   const [diaryEntries, setDiaryEntries] = useState<ExtendedDiaryEntry[]>(initialEntries);
   const [allTags, setAllTags] = useState<TagWithCount[]>(initialTags);
@@ -69,7 +69,7 @@ const DiarySearch = forwardRef(({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editEntry, setEditEntry] = useState<EditDiaryEntryType | null>(null);
   const [editDate, setEditDate] = useState<string | null>(null);
-  
+
   // ページネーション用の状態
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -97,17 +97,17 @@ const DiarySearch = forwardRef(({
     // 既にデータが提供されている場合は取得処理をスキップ
     if (initialEntries.length > 0 && initialTags.length > 0 && !preloadData) {
       console.log('初期データが提供されているため、データ取得をスキップします');
-      
+
       // 重要な修正: パロット情報がない場合は再取得する
-      const needsParrottData = initialEntries.some(entry => 
+      const needsParrottData = initialEntries.some(entry =>
         !entry.parrots || entry.parrots.length === 0
       );
-      
+
       if (needsParrottData && effectiveUserId) {
         console.log('パロット情報が不足しているため、再取得します');
         // 初期ロード時はローディング表示しない
         fetchDataWithParrots(effectiveUserId, true);
-        
+
         // ここでデータの読み込み完了を通知（非同期処理の完了を待たない）
         if (onDataLoaded) {
           onDataLoaded();
@@ -124,13 +124,13 @@ const DiarySearch = forwardRef(({
     const fetchData = async () => {
       // ページから直接渡されたユーザーIDを優先して使用
       let userId = effectiveUserId || user?.id;
-  
+
       if (!userId) {
         try {
           // バックアップとしてSupabaseセッションから直接取得
           const { data: { session } } = await supabase.auth.getSession();
           userId = session?.user?.id;
-          
+
           // 取得できたIDを保存
           if (userId) {
             setEffectiveUserId(userId);
@@ -139,37 +139,37 @@ const DiarySearch = forwardRef(({
           console.error('Supabaseセッション取得エラー:', error);
         }
       }
-      
+
       if (!userId) {
         console.error('有効なユーザーIDが見つかりません');
         setError('認証情報を取得できませんでした。再度ログインしてください。');
         setIsLoading(false);
         return;
       }
-      
+
       console.log('DiarySearch: データ取得開始 - ユーザーID:', userId);
-      
+
       try {
         setIsLoading(true);
         setError(null);
-  
+
         // Supabaseサービスを使って日記データを取得
         // 重要：user!.id ではなく userId を使用
         const diaryResponse = await diaryService.getUserDiaryEntries(userId);
-        
+
         // パロット情報を持つ拡張エントリーとして初期化
         const extendedEntries: ExtendedDiaryEntry[] = diaryResponse.map(entry => ({
           ...entry,
           parrots: [] // 初期値として空配列を設定
         }));
-        
+
         // 一時的にエントリーを設定
         setDiaryEntries(extendedEntries);
-        
+
         // タグデータを取得 - userId を使用
         const tagsResponse = await diaryService.getUserTags(userId);
         setAllTags(tagsResponse);
-        
+
         // 各エントリーのパロット情報を取得
         const entriesWithParrots = await Promise.all(
           extendedEntries.map(async (entry) => {
@@ -186,17 +186,17 @@ const DiarySearch = forwardRef(({
             }
           })
         );
-        
+
         // パロット情報を含むエントリーで更新
         setDiaryEntries(entriesWithParrots);
         setDataInitialized(true);
-  
+
         // データ読み込み完了のコールバックを呼び出し
         if (onDataLoaded) {
           console.log('データ読み込み完了 - コールバック呼び出し');
           onDataLoaded();
         }
-  
+
       } catch (error) {
         console.error('データの取得に失敗しました:', error);
         setError('データの読み込み中にエラーが発生しました。再度お試しください。');
@@ -204,7 +204,7 @@ const DiarySearch = forwardRef(({
         setIsLoading(false);
       }
     };
-  
+
     fetchData();
   }, [user, effectiveUserId, onDataLoaded, initialEntries.length, initialTags.length, preloadData]);
 
@@ -220,10 +220,10 @@ const DiarySearch = forwardRef(({
       if (!isInitialLoad) {
         setIsLoading(true);
       }
-      
+
       // 日記エントリーを取得
       let diaryResponse;
-      
+
       if (isInitialLoad && diaryEntries.length > 0) {
         // 既存のエントリーを再利用（既にExtendedDiaryEntry型）
         diaryResponse = diaryEntries;
@@ -231,18 +231,18 @@ const DiarySearch = forwardRef(({
         // 新しくエントリーを取得（DiaryEntry型）
         diaryResponse = await diaryService.getUserDiaryEntries(userId);
       }
-      
+
       // パロット情報の取得処理
       const entriesWithParrots = await Promise.all(
         diaryResponse.map(async (entry) => {
           // ここで型を明示的に扱う
           const currentEntry = entry as ExtendedDiaryEntry;
-          
+
           // 既にパロット情報があるか確認
           if (currentEntry.parrots && currentEntry.parrots.length > 0) {
             return currentEntry;
           }
-          
+
           try {
             const entryId = String(entry.entry_id);
             const parrotUrls = await getEntryParrots(entryId);
@@ -259,10 +259,10 @@ const DiarySearch = forwardRef(({
           }
         })
       );
-      
+
       setDiaryEntries(entriesWithParrots);
       setDataInitialized(true);
-      
+
     } catch (error) {
       console.error('データの再取得に失敗しました:', error);
       setError('データの更新中にエラーが発生しました。再度お試しください。');
@@ -349,10 +349,10 @@ const DiarySearch = forwardRef(({
   const handlePageChange = (page: number) => {
     // 現在のスクロール位置を記録
     const currentScrollPosition = window.scrollY;
-    
+
     // ページネーションのみ更新
     setCurrentPage(page);
-    
+
     // UIの更新後にスクロール位置を維持するための処理
     // requestAnimationFrameを使用してDOM更新後に実行
     requestAnimationFrame(() => {
@@ -375,16 +375,16 @@ const DiarySearch = forwardRef(({
     const day = entryDate.getDate().toString().padStart(2, '0');
     const hours = entryDate.getHours().toString().padStart(2, '0');
     const minutes = entryDate.getMinutes().toString().padStart(2, '0');
-    
+
     const formattedDate = `${year}年${month}月${day}日`;
     const formattedTime = `${hours}:${minutes}`;
-    
+
     // EditDiaryModalに渡すデータ形式に変換
     const activities = [];
     if (entry.line1) activities.push(entry.line1);
     if (entry.line2) activities.push(entry.line2);
     if (entry.line3) activities.push(entry.line3);
-    
+
     setEditEntry({
       time: formattedTime,
       tags: entry.tags || [],
@@ -393,11 +393,11 @@ const DiarySearch = forwardRef(({
       entry_id: entry.entry_id,
       parrots: entry.parrots || []
     });
-    
+
     setEditDate(formattedDate);
     setIsModalOpen(true);
   };
-  
+
   /**
    * モーダルを閉じる処理
    */
@@ -406,7 +406,7 @@ const DiarySearch = forwardRef(({
     setEditEntry(null);
     setEditDate(null);
   };
-  
+
   /**
    * 編集保存完了後の処理
    */
@@ -440,19 +440,19 @@ const DiarySearch = forwardRef(({
    */
   const handleDeleteEntry = async () => {
     if (!entryToDelete || !user) return;
-    
+
     try {
       setError(null); // エラー表示をクリア
-      
+
       // Supabaseサービスを使って日記データを削除
       await diaryService.deleteEntry(entryToDelete.entry_id);
-      
+
       // UI上から削除したエントリーを除外
       setDiaryEntries(diaryEntries.filter(entry => entry.entry_id !== entryToDelete.entry_id));
-      
+
       // モーダルを閉じる
       closeDeleteModal();
-      
+
       // 最後のエントリーが削除された場合、前のページに戻る
       const newTotalPages = Math.ceil((filteredEntries.length - 1) / entriesPerPage);
       if (currentPage > newTotalPages && newTotalPages > 0) {
@@ -464,7 +464,7 @@ const DiarySearch = forwardRef(({
       // エラー時にモーダルを閉じない（ユーザーに再試行の機会を与える）
     }
   };
-  
+
   /**
    * ダッシュボードに戻るボタンのクリックハンドラ
    */
@@ -485,7 +485,7 @@ const DiarySearch = forwardRef(({
   const handleExport = (format: 'txt' | 'csv') => {
     // フィルタリングされたエントリーを使用
     const entriesToExport = filteredEntries;
-      
+
     if (format === 'csv') {
       exportAsCSV(entriesToExport);
     } else {
@@ -498,14 +498,14 @@ const DiarySearch = forwardRef(({
    */
   const exportAsCSV = (entries: ExtendedDiaryEntry[]) => {
     const headers = ['日付', '時間', '1行目', '2行目', '3行目', 'タグ'];
-    
+
     const csvContent = [
       headers.join(','),
       ...entries.map(entry => {
         const date = new Date(entry.created_at);
         const dateStr = `${date.getFullYear()}/${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getDate().toString().padStart(2, '0')}`;
         const timeStr = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-        
+
         return [
           dateStr,
           timeStr,
@@ -536,7 +536,7 @@ const DiarySearch = forwardRef(({
     const txtContent = entries.map(entry => {
       const date = new Date(entry.created_at);
       const dateTime = `${date.getFullYear()}年${(date.getMonth() + 1).toString().padStart(2, '0')}月${date.getDate().toString().padStart(2, '0')}日 ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-      
+
       return `【${dateTime}】
   タグ: #${entry.tags.join(' #')}
   1. ${entry.line1}
@@ -572,11 +572,11 @@ const DiarySearch = forwardRef(({
     const weekday = weekDays[d.getDay()];
     const hours = d.getHours().toString().padStart(2, '0');
     const minutes = d.getMinutes().toString().padStart(2, '0');
-    
+
     // 曜日のクラス名を決定（日曜は赤、土曜は青）
-    const weekdayClass = d.getDay() === 0 ? styles.sundayText : 
+    const weekdayClass = d.getDay() === 0 ? styles.sundayText :
                         d.getDay() === 6 ? styles.saturdayText : '';
-    
+
     // JSXで返す
     return (
       <>
@@ -595,17 +595,17 @@ const DiarySearch = forwardRef(({
       const matchesSearch =
         searchTerm === '' ||
         entryContent.toLowerCase().includes(searchTerm.toLowerCase());
-      
+
       // 選択されたタグにすべてマッチするか
       const matchesTags =
         selectedTags.length === 0 ||
         selectedTags.every((tag) => entry.tags.includes(tag));
-      
+
       // 日付範囲にマッチするか
       const entryDate = new Date(entry.created_at);
       const afterStart = !dateRange.start || entryDate >= new Date(dateRange.start);
       const beforeEnd = !dateRange.end || entryDate <= new Date(dateRange.end + 'T23:59:59'); // 終了日の終わりまで含める
-      
+
       return matchesSearch && matchesTags && afterStart && beforeEnd;
     });
   }, [diaryEntries, searchTerm, selectedTags, dateRange]);
@@ -618,7 +618,7 @@ const DiarySearch = forwardRef(({
     const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
     const currentEntries = filteredEntries.slice(indexOfFirstEntry, indexOfLastEntry);
     const totalPages = Math.ceil(filteredEntries.length / entriesPerPage);
-    
+
     return {
       indexOfLastEntry,
       indexOfFirstEntry,
@@ -635,18 +635,18 @@ const DiarySearch = forwardRef(({
   const renderPageNumbers = () => {
     const pageNumbers = [];
     const maxVisiblePages = 5; // 表示するページボタンの最大数
-    
+
     let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
     const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-    
+
     // 表示ページ数を調整
     if (endPage - startPage + 1 < maxVisiblePages) {
       startPage = Math.max(1, endPage - maxVisiblePages + 1);
     }
-    
+
     // 「最初」のページへのボタン
     pageNumbers.push(
-      <button 
+      <button
         key="first"
         className={`${styles.paginationButton} ${currentPage === 1 ? styles.disabled : ''}`}
         onClick={() => handlePageChange(1)}
@@ -655,7 +655,7 @@ const DiarySearch = forwardRef(({
         最初
       </button>
     );
-    
+
     // 「前へ」ボタン
     pageNumbers.push(
       <button
@@ -667,7 +667,7 @@ const DiarySearch = forwardRef(({
         <ChevronLeft size={16} />
       </button>
     );
-    
+
     // ページ番号ボタン
     for (let i = startPage; i <= endPage; i++) {
       pageNumbers.push(
@@ -683,7 +683,7 @@ const DiarySearch = forwardRef(({
         </button>
       );
     }
-    
+
     // 「次へ」ボタン
     pageNumbers.push(
       <button
@@ -695,10 +695,10 @@ const DiarySearch = forwardRef(({
         <ChevronRight size={16} />
       </button>
     );
-    
+
     // 「最後」のページへのボタン
     pageNumbers.push(
-      <button 
+      <button
         key="last"
         className={`${styles.paginationButton} ${currentPage === totalPages ? styles.disabled : ''}`}
         onClick={() => handlePageChange(totalPages)}
@@ -707,10 +707,10 @@ const DiarySearch = forwardRef(({
         最後
       </button>
     );
-    
+
     return pageNumbers;
   };
-  
+
   /**
    * 表示するタグの制限（「すべて表示」が選択されていない場合は10件まで、useMemoで最適化）
    */
@@ -722,9 +722,9 @@ const DiarySearch = forwardRef(({
    * アクティブなフィルターの数をカウント（バッジ表示用、useMemoで最適化）
    */
   const activeFilterCount = useMemo(() => {
-    return (searchTerm ? 1 : 0) + 
-           selectedTags.length + 
-           (dateRange.start ? 1 : 0) + 
+    return (searchTerm ? 1 : 0) +
+           selectedTags.length +
+           (dateRange.start ? 1 : 0) +
            (dateRange.end ? 1 : 0);
   }, [searchTerm, selectedTags.length, dateRange.start, dateRange.end]);
 
@@ -761,17 +761,17 @@ const DiarySearch = forwardRef(({
   if (preloadData) {
     return null;
   }
-  
+
   return (
     <>
       {/* 全画面背景 */}
       <div className={styles.pageBackground} diary-page></div>
-      
+
       <div className={styles.container}>
         {/* ヘッダー部分 */}
         <div className={styles.titleSection}>
           <h1 className={styles.title}>3行日記を振り返る</h1>
-          
+
           {/* ダッシュボードに戻るボタン */}
           <button
             onClick={handleBackToDashboard}
@@ -780,7 +780,7 @@ const DiarySearch = forwardRef(({
             ダッシュボードに戻る
           </button>
         </div>
-        
+
         {/* 検索バー */}
         <div className={styles.searchContainer}>
           <input
@@ -808,7 +808,7 @@ const DiarySearch = forwardRef(({
               <path d="M6 9l6 6 6-6" />
             </svg>
           </button>
-          
+
           {/* パロット表示トグルを右端に配置 */}
           <div className={styles.parrotToggle}>
             <label className={styles.toggleLabel}>
@@ -883,7 +883,7 @@ const DiarySearch = forwardRef(({
 
             {/* フィルタークリアボタン */}
             {activeFilterCount > 0 && (
-              <button 
+              <button
                 onClick={handleClearFilters}
                 className={styles.clearFiltersButton}
               >
@@ -916,14 +916,14 @@ const DiarySearch = forwardRef(({
 
           {/* エクスポートボタン */}
           <div className={styles.exportButtons}>
-            <button 
-              onClick={() => handleExport('txt')} 
+            <button
+              onClick={() => handleExport('txt')}
               className={styles.exportButton}
             >
               📄 TXTで出力
             </button>
-            <button 
-              onClick={() => handleExport('csv')} 
+            <button
+              onClick={() => handleExport('csv')}
               className={styles.exportButton}
             >
               📊 CSVで出力
@@ -963,8 +963,8 @@ const DiarySearch = forwardRef(({
                       </span>
                         <div className={styles.entryTags}>
                           {entry.tags.map((tag, tagIndex) => (
-                            <span 
-                              key={tagIndex} 
+                            <span
+                              key={tagIndex}
                               className={styles.entryTag}
                               onClick={() => handleTagToggle(tag)}
                             >
@@ -972,7 +972,7 @@ const DiarySearch = forwardRef(({
                             </span>
                           ))}
                           {/* 編集ボタン */}
-                          <button 
+                          <button
                             onClick={() => openEditModal(entry)}
                             className={styles.editButton}
                           >
@@ -980,7 +980,7 @@ const DiarySearch = forwardRef(({
                             編集
                           </button>
                           {/* 削除ボタン */}
-                          <button 
+                          <button
                             onClick={() => openDeleteModal(entry)}
                             className={styles.deleteButton}
                           >
@@ -995,7 +995,7 @@ const DiarySearch = forwardRef(({
                         <p>{entry.line1}</p>
                         {entry.line2 && <p>{entry.line2}</p>}
                         {entry.line3 && <p>{entry.line3}</p>}
-                        
+
                         {/* パロットGIFの表示 */}
                         {showParrots && (
                           <div className={styles.parrotSection}>
@@ -1005,7 +1005,7 @@ const DiarySearch = forwardRef(({
                                 <div key={index} className={styles.parrotSlot}>
                                   {entry.parrots && entry.parrots[index] ? (
                                     <div className={styles.parrotContainer}>
-                                      <Image 
+                                      <Image
                                         src={entry.parrots[index]}
                                         alt={`Parrot ${index + 1}`}
                                         width={32}
@@ -1031,7 +1031,7 @@ const DiarySearch = forwardRef(({
                 )}
               </div>
             </div>
-            
+
             {/* 下部ページネーション */}
             {filteredEntries.length > 0 && (
               <div className={styles.pagination}>
@@ -1040,7 +1040,7 @@ const DiarySearch = forwardRef(({
             )}
           </>
         )}
-        
+
         {/* 編集モーダル */}
         {isModalOpen && editEntry && (
           <EditDiaryModal
@@ -1060,13 +1060,13 @@ const DiarySearch = forwardRef(({
               <p>この日記エントリーを削除してもよろしいですか？</p>
               <p className={styles.warningText}>この操作は取り消せません。</p>
               <div className={styles.modalButtonContainer}>
-                <button 
+                <button
                   onClick={closeDeleteModal}
                   className={styles.cancelButton}
                 >
                   キャンセル
                 </button>
-                <button 
+                <button
                   onClick={handleDeleteEntry}
                   className={styles.deleteConfirmButton}
                 >

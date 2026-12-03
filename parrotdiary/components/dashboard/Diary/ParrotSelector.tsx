@@ -106,7 +106,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
   const [currentPage, setCurrentPage] = useState(0);
   const [popularTags, setPopularTags] = useState<ParrotTag[]>([]);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  
+
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   /**
@@ -125,34 +125,34 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
    */
   const fetchPopularTags = useCallback(async () => {
     if (!userId) return;
-    
+
     try {
       // user_parrots_tags テーブルからタグを取得して集計
       const { data, error } = await supabase
         .from('user_parrots_tags')
         .select('parrot_tag_name')
         .eq('user_id', userId);
-      
+
       if (error) {
         console.error('タグ取得エラー:', error);
         return;
       }
-      
+
       if (data && data.length > 0) {
         // タグの出現回数を集計
         const tagCounts: Record<string, number> = {};
-        
+
         data.forEach(item => {
           const tagName = item.parrot_tag_name as string;
           tagCounts[tagName] = (tagCounts[tagName] || 0) + 1;
         });
-        
+
         // 配列に変換してソート
         const sortedTags = Object.entries(tagCounts)
           .map(([tag_name, count]) => ({ tag_name, count }))
           .sort((a, b) => b.count - a.count) // 多い順にソート
           .slice(0, 10); // 上位10件を取得
-        
+
         setPopularTags(sortedTags);
       }
     } catch (error) {
@@ -165,10 +165,10 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
    */
   const fetchUserParrots = useCallback(async () => {
     if (!userId) return;
-    
+
     setIsLoading(true);
     setLoadError(null);
-    
+
     try {
       // キャッシュからデータを取得
       const cachedParrots = getCachedParrots(userId);
@@ -181,7 +181,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
 
       // キャッシュがない場合はAPIから取得
       console.log('パロットデータをAPIから取得開始');
-      
+
       // タイムアウト設定 (10秒)
       const timeout = setTimeout(() => {
         if (isLoading) {
@@ -189,7 +189,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
           setIsLoading(false);
         }
       }, 10000);
-      
+
       // ユーザーが獲得済みのパロットを取得
       const { data: userParrotData, error: userParrotError } = await supabase
         .from('user_parrots')
@@ -198,37 +198,37 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
         .limit(1000); // 取得数に制限を設定
 
       clearTimeout(timeout);
-      
+
       if (userParrotError) throw userParrotError;
 
       if (userParrotData && userParrotData.length > 0) {
         // パロットIDの配列を作成
         const parrotIds = userParrotData.map(record => String(record.parrot_id));
-        
+
         console.log(`ユーザーのパロットID ${parrotIds.length}件を取得`);
-        
+
         // パロット情報をバッチで取得 (100件ずつ)
         let allParrotData: RawParrot[] = [];
-        
+
         // IDを100件ずつのバッチに分割
         for (let i = 0; i < parrotIds.length; i += 100) {
           const batchIds = parrotIds.slice(i, i + 100);
-          
+
           const { data: parrotBatch, error: batchError } = await supabase
             .from('parrots')
             .select('parrot_id, name, image_url, description, rarity_id, display_order')
             .in('parrot_id', batchIds)
             .order('display_order', { ascending: true });
-            
+
           if (batchError) throw batchError;
-          
+
           if (parrotBatch) {
             allParrotData = [...allParrotData, ...(parrotBatch as unknown as RawParrot[])];
           }
-          
+
           console.log(`バッチ ${i/100 + 1}: ${parrotBatch?.length || 0}件のパロットデータを取得`);
         }
-        
+
         const formattedParrots = allParrotData.map(parrot => ({
           parrot_id: String(parrot.parrot_id),
           name: parrot.name ? String(parrot.name) : undefined,
@@ -245,7 +245,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
             .from('user_parrots_tags')
             .select('*')
             .eq('user_id', userId);
-            
+
           if (tagsError) {
             console.error('パロットタグ取得エラー:', tagsError);
           } else if (tagsData && tagsData.length > 0) {
@@ -256,23 +256,23 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
                 parrot.tags = parrotTags as ParrotTagInfo[];
               }
             });
-            
+
             console.log(`${tagsData.length}件のタグ情報を取得`);
           }
         } catch (tagError) {
           console.error('タグ情報取得エラー:', tagError);
         }
-        
+
         // キャッシュに保存
         parrotCache[userId] = {
           timestamp: Date.now(),
           parrots: formattedParrots
         };
-        
+
         setAvailableParrots(formattedParrots);
       } else {
         // ユーザーがまだパロットを持っていない場合はデフォルトパロットを設定
-        const defaultParrot = [{ 
+        const defaultParrot = [{
           parrot_id: 'default',
           name: 'デフォルトパロット',
           image_url: '/gif/parrots/60fpsparrot.gif',
@@ -287,16 +287,16 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
           timestamp: Date.now(),
           parrots: defaultParrot
         };
-        
+
         setAvailableParrots(defaultParrot);
       }
     } catch (error) {
       console.error('パロットデータの取得エラー:', error);
       setLoadError('パロットデータの取得中にエラーが発生しました');
-      
+
       // エラー時もデフォルトパロットを表示
       setAvailableParrots([
-        { 
+        {
           parrot_id: 'default',
           name: 'デフォルトパロット',
           image_url: '/gif/parrots/60fpsparrot.gif',
@@ -316,9 +316,9 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
    */
   const toggleParrot = (parrot: ParrotType) => {
     if (!parrot.image_url) return; // image_url がない場合は処理しない
-    
+
     const parrotImageUrl = parrot.image_url;
-    
+
     if (selectedParrots.includes(parrotImageUrl)) {
       // 選択済みなら解除
       onParrotsChange(selectedParrots.filter(p => p !== parrotImageUrl));
@@ -357,18 +357,18 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
    */
   const filteredParrots = availableParrots.filter(parrot => {
     // 検索条件を削除し、カテゴリーとタグのみでフィルタリング
-    const matchesCategory = !selectedCategory || 
+    const matchesCategory = !selectedCategory ||
       selectedCategory === 'all';
     // 選択されたタグでフィルタリング
-    const matchesTag = !selectedTag || 
+    const matchesTag = !selectedTag ||
       (parrot.tags && parrot.tags.some(tag => tag.parrot_tag_name === selectedTag));
-      
+
     return matchesCategory && matchesTag;
   });
 
   // ページング用のパロット (現在のページに表示するパロットのみ)
   const pagedParrots = filteredParrots.slice(
-    currentPage * pageSize, 
+    currentPage * pageSize,
     (currentPage + 1) * pageSize
   );
 
@@ -392,13 +392,13 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
         setShowParrotDropdown(false);
       }
     };
-  
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [forceOpen]);
-  
+
   // forceOpenが変更されたときの処理
   useEffect(() => {
     if (forceOpen) {
@@ -411,7 +411,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
    */
   const PopularTagsSection = () => {
     if (popularTags.length === 0) return null;
-    
+
     return (
       <div className={styles.popularTagsSection}>
         <div className={styles.popularTagsTitle}>よく使うタグ</div>
@@ -438,7 +438,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
     return (
       <div className={styles.parrotSelectorLoading}>
         <div>{loadError}</div>
-        <button 
+        <button
           onClick={() => {
             setIsLoading(true);
             setLoadError(null);
@@ -459,8 +459,8 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
   }
 
   // コンパクトモード用のCSSクラス
-  const containerClass = compact 
-    ? `${styles.parrotSelectorContainer} ${styles.compactSelector}` 
+  const containerClass = compact
+    ? `${styles.parrotSelectorContainer} ${styles.compactSelector}`
     : styles.parrotSelectorContainer;
 
   return (
@@ -471,7 +471,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
         {Array(maxParrots).fill(null).map((_, index) => (
           <div key={index} className={styles.selectedParrotItem}>
             {selectedParrots[index] ? (
-              <div 
+              <div
                 onClick={() => removeParrot(selectedParrots[index])}
                 title="タップで削除"
               >
@@ -496,7 +496,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
           <div className={styles.parrotSelectorHeader}>
             <div className={styles.parrotSelectorTitle}>
               パロットを選択 ({selectedParrots.length}/{maxParrots})
-              <button 
+              <button
                 className={styles.toggleSelectorButton}
                 onClick={() => setShowParrotDropdown(false)}
                 aria-label="パロット選択を閉じる"
@@ -504,7 +504,7 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
                 <X size={16} />
               </button>
             </div>
-          
+
             {/* 人気タグセクション */}
             <PopularTagsSection />
           </div>
@@ -543,17 +543,17 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
                 &apos;パロットがありません&apos;
               </div>
             )}
-            
+
             {/* ページングコントロール - 必要な場合のみ表示 */}
             {(hasPrevPage || hasNextPage) && (
-              <div style={{ 
-                gridColumn: "1 / -1", 
-                display: "flex", 
+              <div style={{
+                gridColumn: "1 / -1",
+                display: "flex",
                 justifyContent: "space-between",
-                padding: "8px 0" 
+                padding: "8px 0"
               }}>
-                <button 
-                  onClick={() => setCurrentPage(currentPage - 1)} 
+                <button
+                  onClick={() => setCurrentPage(currentPage - 1)}
                   disabled={!hasPrevPage}
                   className={styles.parrotTypeButton}
                   style={{ opacity: hasPrevPage ? 1 : 0.5 }}
@@ -563,8 +563,8 @@ export const ParrotSelector: React.FC<ParrotSelectorProps> = React.memo(({
                 <span>
                   {currentPage + 1} / {Math.ceil(filteredParrots.length / pageSize)}
                 </span>
-                <button 
-                  onClick={() => setCurrentPage(currentPage + 1)} 
+                <button
+                  onClick={() => setCurrentPage(currentPage + 1)}
                   disabled={!hasNextPage}
                   className={styles.parrotTypeButton}
                   style={{ opacity: hasNextPage ? 1 : 0.5 }}
@@ -593,30 +593,30 @@ export const saveEntryParrots = async (
   parrotImageUrls: string[]
 ): Promise<boolean> => {
   console.log("saveEntryParrots関数開始:", { entryId, userId, parrotImageUrls });
-  
+
   if (!entryId || !userId || !parrotImageUrls.length) {
-    console.log("早期リターン条件:", { 
-      validEntryId: !!entryId, 
-      validUserId: !!userId, 
-      hasParrots: parrotImageUrls.length > 0 
+    console.log("早期リターン条件:", {
+      validEntryId: !!entryId,
+      validUserId: !!userId,
+      hasParrots: parrotImageUrls.length > 0
     });
     return false;
   }
-  
+
   try {
     console.log(`パロット保存開始: entryId=${entryId}, parrots=${parrotImageUrls.length}件`);
-    
+
     // まず既存のパロット関連付けを削除
     const { error: deleteError } = await supabase
       .from('diary_parrot_icons')
       .delete()
       .eq('entry_id', entryId);
-    
+
     if (deleteError) {
       console.error('既存パロット削除エラー:', deleteError);
       throw deleteError;
     }
-    
+
     console.log('既存パロット削除成功');
 
     // URL正規化 - HTTPSなどで始まるURLは変更しない
@@ -626,58 +626,58 @@ export const saveEntryParrots = async (
       }
       return url.startsWith('/') ? url : `/${url}`;
     });
-    
+
     console.log('正規化後のURL:', normalizedUrls);
 
     // データベースから全パロットを取得
     const { data: allParrots, error: parrotError } = await supabase
       .from('parrots')
       .select('parrot_id, image_url');
-    
+
     if (parrotError) {
       console.error('パロットデータ取得エラー:', parrotError);
       throw parrotError;
     }
 
     console.log(`パロットデータ取得成功: ${allParrots?.length || 0}件`);
-    
+
     // パロットが見つからない場合のデフォルト値
     if (!allParrots || allParrots.length === 0) {
       console.warn('パロットデータが見つかりませんでした');
       return false;
     }
-    
+
     // より柔軟なURL照合のために、URLからIDへのマッピングを作成
     const urlToIdMap: Record<string, string> = {};
-    
+
     for (const url of normalizedUrls) {
       if (!url) continue;
-      
+
       // 完全一致を試みる
       const exactMatch = allParrots.find(p => p.image_url === url);
       if (exactMatch && exactMatch.parrot_id) {
         urlToIdMap[url] = String(exactMatch.parrot_id);
         continue;
       }
-      
+
       // ファイル名だけでの一致を試みる
       const urlFileName = getFileNameFromUrl(url);
-      
+
       const filenameMatch = allParrots.find(p => {
         if (!p.image_url) return false;
         return getFileNameFromUrl(p.image_url as string) === urlFileName;
       });
-      
+
       if (filenameMatch && filenameMatch.parrot_id) {
         urlToIdMap[url] = String(filenameMatch.parrot_id);
         continue;
       }
-      
+
       console.warn(`パロットID未検出: URL=${url}`);
     }
-    
+
     console.log('URLからIDへのマッピング:', urlToIdMap);
-    
+
     // 新しいパロット関連付けを追加
     const parrotInserts = normalizedUrls
       .filter(url => urlToIdMap[url])
@@ -687,25 +687,25 @@ export const saveEntryParrots = async (
         position: index,
         user_id: userId
       }));
-    
+
     console.log(`挿入するパロットデータ: ${parrotInserts.length}件`, parrotInserts);
-    
+
     if (parrotInserts.length > 0) {
       const { data: insertData, error: insertError } = await supabase
         .from('diary_parrot_icons')
         .insert(parrotInserts)
         .select();
-      
+
       if (insertError) {
         console.error('パロット挿入エラー:', insertError);
         throw insertError;
       }
-      
+
       console.log(`パロット挿入成功: ${insertData?.length || 0}件`);
     } else {
       console.warn('挿入するパロットデータがありません');
     }
-    
+
     return true;
   } catch (error) {
     console.error('日記パロット保存エラー:', error);
@@ -720,28 +720,28 @@ export const saveEntryParrots = async (
  */
 export const getEntryParrots = async (entryId: string | number): Promise<string[]> => {
   if (!entryId) return [];
-  
+
   try {
     console.log(`getEntryParrots: entryId=${entryId} の取得開始`);
-    
+
     // エントリーに関連付けられたパロットIDを取得
     const { data: iconData, error: iconError } = await supabase
       .from('diary_parrot_icons')
       .select('parrot_id')
       .eq('entry_id', entryId)
       .order('position', { ascending: true });
-    
+
     if (iconError) {
       console.error('パロットアイコン取得エラー:', iconError);
       throw iconError;
     }
-    
+
     console.log(`パロットアイコン取得成功: ${iconData?.length || 0}件`);
-    
+
     if (iconData && iconData.length > 0) {
       // パロットIDからパロット情報を取得
       const parrotIds = iconData.map(icon => String(icon.parrot_id));
-            
+
       const { data: parrotData, error: parrotError } = await supabase
         .from('parrots')
         .select('image_url')
@@ -759,7 +759,7 @@ export const getEntryParrots = async (entryId: string | number): Promise<string[
         const imageUrls = parrotData
           .filter(parrot => parrot.image_url)
           .map(parrot => String(parrot.image_url));
-          
+
         console.log('取得したパロットURL:', imageUrls);
         return imageUrls;
       }

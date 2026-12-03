@@ -339,22 +339,22 @@
   .popularTagsSection {
     margin-bottom: 0;
   }
-  
+
   .popularTagsTitle {
     margin-bottom: var(--spacing-sm);
     font-size: var(--font-sm);
   }
-  
+
   .popularTagsList {
     gap: var(--spacing-sm);
   }
-  
+
   .tagButton {
     padding: 2px 6px;
     font-size: var(--font-sm);
     line-height: 1.2;
   }
-  
+
   .tagCount {
     min-width: 14px;
     height: 14px;
@@ -367,7 +367,7 @@
   .parrotGrid {
     grid-template-columns: repeat(3, 1fr);
   }
-  
+
   .popularTagsList {
     overflow-x: auto;
     padding-bottom: var(--spacing-sm);
@@ -384,7 +384,7 @@
     gap: 6px;
     padding: var(--spacing-md);
   }
-  
+
   .parrotTypeSelector {
     overflow-x: auto;
     padding-bottom: var(--spacing-sm);
@@ -400,32 +400,32 @@
   .parrotName {
     font-size: var(--font-xs);
   }
-  
+
   .parrotTypeButton {
     flex-shrink: 0;
   }
-  
+
   /* スマホでのタップエリア拡大 */
   .removeParrotButton {
     width: 18px;
     height: 18px;
   }
-  
+
   .parrotGridItem {
     padding: var(--spacing-sm);
   }
-  
+
   .parrotImageContainer {
     width: 28px;
     height: 28px;
     margin-bottom: 2px;
   }
-  
+
   .parrotName {
     font-size: var(--font-xs);
     margin-top: 2px;
   }
-  
+
   /* 選択インジケーターを小さく */
   .selectedParrotIndicator {
     width: 14px;
@@ -434,7 +434,7 @@
     right: -4px;
     font-size: 8px;
   }
-  
+
   /* よく使うタグをさらにコンパクトに */
   .tagButton {
     padding: 2px 4px;
@@ -447,7 +447,7 @@
   .parrotGridItem:hover {
     transform: none;
   }
-  
+
   .parrotGridItem:active {
     background-color: var(--bg-quaternary);
   }

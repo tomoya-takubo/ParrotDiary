@@ -38,12 +38,12 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
 }) => {
   const { user } = useAuth();
   const { showReward } = useReward();
-  
+
   // 行の入力状態
   const [line1, setLine1] = useState(entry.activities[0] || '');
   const [line2, setLine2] = useState(entry.activities.length > 1 ? entry.activities[1] : '');
   const [line3, setLine3] = useState(entry.activities.length > 2 ? entry.activities[2] : '');
-  
+
   // タグ関連の状態
   const [selectedTags, setSelectedTags] = useState<string[]>(entry.tags || []);
   const [currentTag, setCurrentTag] = useState('');
@@ -53,14 +53,14 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
   const modalRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
   const [allTags, setAllTags] = useState<TagType[]>([]);
-  
+
   // パロット関連の状態
   const [selectedParrots, setSelectedParrots] = useState<string[]>(entry.parrots || []);
-  
+
   // フォーム状態
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // 報酬状態
   const [rewardState] = useState<{
     show: boolean;
@@ -92,10 +92,10 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
     // 1文字 = 2XP、上限300文字で最大600XP
     const xpPerChar = 2;
     const maxXp = 600;
-  
+
     return Math.min(totalChars * xpPerChar, maxXp);
   };
-  
+
   /**
    * 文字数に応じたチケット報酬を計算する
    * @param totalChars 合計文字数
@@ -105,7 +105,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
     // 10文字ごとに1枚、最大10枚
     return Math.min(Math.floor(totalChars / 10), 10);
   };
-  
+
   /**
    * レベルアップの判定を行う
    * @param totalXp 総XP
@@ -117,39 +117,39 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
     const calculateRequiredXpForLevel = (level: number): number => {
       return Math.floor(1000 * Math.pow(level, 1.5));
     };
-    
+
     // 現在のレベルまでに必要だったXP
     let accumulatedXp = 0;
     for (let i = 1; i < currentLevel; i++) {
       accumulatedXp += calculateRequiredXpForLevel(i);
     }
-    
+
     // 現在のレベルでの経験値
     const currentLevelXp = totalXp - accumulatedXp;
-    
+
     // 次のレベルに必要な経験値
     const nextLevelRequiredXp = calculateRequiredXpForLevel(currentLevel);
-    
+
     // レベルアップするかどうかをチェック
     if (currentLevelXp >= nextLevelRequiredXp) {
       // 新しいレベルを計算
       let newLevel = currentLevel;
       let remainingXp = currentLevelXp;
-      
+
       while (remainingXp >= calculateRequiredXpForLevel(newLevel)) {
         remainingXp -= calculateRequiredXpForLevel(newLevel);
         newLevel++;
       }
-      
-      return { 
-        shouldLevelUp: true, 
-        newLevel 
+
+      return {
+        shouldLevelUp: true,
+        newLevel
       };
     }
-    
-    return { 
-      shouldLevelUp: false, 
-      newLevel: currentLevel 
+
+    return {
+      shouldLevelUp: false,
+      newLevel: currentLevel
     };
   };
 
@@ -203,7 +203,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
      */
     const fetchTags = async () => {
       if (!user?.id) return;
-  
+
       const { data, error } = await supabase
         .from('tags')
         .select('tag_id, name, usage_count, last_used_at')
@@ -217,17 +217,17 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
         console.error("タグの取得エラー:", error);
         return;
       }
-  
+
       const converted = (data ?? []).map(tag => ({
         id: tag.tag_id as number,
         name: tag.name as string,
         count: tag.usage_count as number,
         lastUsed: tag.last_used_at as string
       }));
-  
+
       setAllTags(converted);
     };
-  
+
     if (isOpen) {
       fetchTags();
     }
@@ -266,7 +266,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
       tagInputRef.current?.focus();
     }
   };
-  
+
   /**
    * モーダル外クリック時の処理
    */
@@ -377,24 +377,24 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
    */
   const handleSave = async () => {
     if (!validateForm() || !user?.id) return;
-  
+
     setIsLoading(true);
-  
+
     // 報酬関連の値（初期値）
     let xpAmount = 0;
     let ticketsAmount = 0;
     let shouldLevelUp = false;
     let newLevel: number | null = null;
-  
+
     try {
       // 入力された内容を配列に整理
       const activities: string[] = [];
       if (line1.trim()) activities.push(line1.trim());
       if (line2.trim()) activities.push(line2.trim());
       if (line3.trim()) activities.push(line3.trim());
-  
+
       const isoString = new Date().toISOString(); // UTCのままで保存し、表示時にJST変換
-  
+
       // 保存するエントリーデータの準備
       const entryData = {
         line1: line1.trim() || null,
@@ -405,7 +405,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
         updated_at: isoString,
         recorded_at: isoString
       };
-  
+
       // 日付と時間の処理
       if (date && entry.time) {
         try {
@@ -420,12 +420,12 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
               normalizedDate = `${year}-${month}-${day}`;
             }
           }
-  
+
           // 時間の正規化
           const formattedTime = entry.time.includes(':') && entry.time.split(':').length === 2
             ? `${entry.time}:00`
             : entry.time;
-  
+
           // 日時文字列の作成と変換
           const dateTimeString = `${normalizedDate}T${formattedTime}`;
           const dateObj = new Date(dateTimeString);
@@ -442,12 +442,12 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           console.error("日時の変換エラー:", dateError);
         }
       }
-  
+
       // 新規エントリーかどうかの判定
       const isNewEntry = !(entry.activities.some(a => a !== '') && entry.entry_id);
       let entryOperation;
       let entryId: string;
-  
+
       // データベース操作（更新または新規作成）
       if (!isNewEntry && entry.entry_id) {
         // 既存エントリーの更新
@@ -467,18 +467,18 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           .from('diary_entries')
           .insert(entryData);
       }
-  
+
       // データベース操作の実行と結果取得
       const { data, error } = await entryOperation.select('entry_id');
       if (error || !data || !data[0]?.entry_id) {
         console.error("DB操作エラー:", error);
         throw new Error('日記エントリーの保存に失敗しました');
       }
-  
+
       // エントリーIDの取得とパロットの保存
       entryId = data[0].entry_id.toString();
       await saveEntryParrots(entryId, user.id, selectedParrots);
-  
+
       // タグの処理
       for (const tagName of selectedTags) {
         try {
@@ -488,11 +488,11 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
             .select('tag_id, name, usage_count')
             .eq('name', tagName)
             .maybeSingle();
-  
+
           if (tagError) throw tagError;
-  
+
           let tagId: string = '';
-  
+
           if (existingTags) {
             // 既存タグの更新
             tagId = String(existingTags.tag_id);
@@ -513,11 +513,11 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
                 created_by: user.id
               })
               .select('tag_id');
-  
+
             if (createError) throw createError;
             tagId = String(newTag?.[0]?.tag_id || '');
           }
-  
+
           // タグの使用履歴の作成（重複防止）
           if (tagId) {
             const { data: existingHistory } = await supabase
@@ -527,7 +527,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
               .eq('entry_id', entryId)
               .eq('user_id', user.id)
               .maybeSingle();
-  
+
             if (!existingHistory) {
               await supabase.from('tag_usage_histories').insert({
                 tag_id: tagId,
@@ -542,7 +542,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           continue; // エラーがあっても次のタグ処理を続行
         }
       }
-  
+
       // 報酬付与処理（新規エントリーの場合のみ）
       if (isNewEntry) {
         try {
@@ -551,35 +551,35 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
             (line1.trim().length || 0) +
             (line2.trim().length || 0) +
             (line3.trim().length || 0);
-        
+
           // 報酬の計算
           xpAmount = calculateXpReward(totalChars);
           ticketsAmount = calculateTicketReward(totalChars);
-          
+
           // ユーザー情報の取得
           const { data: userData, error: userError } = await supabase
             .from('users')
             .select('total_xp, level')
             .eq('id', user.id)
             .single();
-  
+
           if (userError) throw userError;
-  
+
           // 新しい総XPとレベルアップ判定
           const newTotalXp = Number(userData?.total_xp ?? 0) + xpAmount;
           const currentLevel = Number(userData?.level ?? 1);
-  
+
           const levelUpResult = checkLevelUp(newTotalXp, currentLevel);
           shouldLevelUp = levelUpResult.shouldLevelUp;
           newLevel = levelUpResult.newLevel;
-  
+
           // ユーザー情報の更新（XP、レベル）
           const { error: xpError } = await supabase.from('users').update({
             total_xp: newTotalXp,
             level: shouldLevelUp ? newLevel : currentLevel,
             updated_at: isoString
           }).eq('id', user.id);
-          
+
           if (xpError) {
             console.error('XP更新失敗:', xpError);
           }
@@ -591,7 +591,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
             action_type: '日記作成',
             earned_at: isoString,
           });
-  
+
           // チケット報酬の付与
           if (ticketsAmount > 0) {
             // 既存のチケット情報を取得
@@ -600,7 +600,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
               .select('ticket_count')
               .eq('user_id', user.id)
               .single();
-  
+
             if (ticketData) {
               // 既存のチケット数を更新
               const { error: updateError } = await supabase.from('gacha_tickets').update({
@@ -628,7 +628,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           console.error('報酬付与エラー:', rewardError);
         }
       }
-  
+
       // 報酬通知（新規エントリーの場合のみ）
       if (isNewEntry) {
         showReward({
@@ -638,7 +638,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           newLevel: shouldLevelUp ? newLevel : null
         });
       }
-  
+
       // 保存完了処理
       if (entryId) {
         console.log('✅ 保存完了: entryId =', entryId);
@@ -651,7 +651,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
         // 親コンポーネントに保存完了を通知
         onSave?.();
         console.log('✅ onSave 実行後');
-        
+
         // モーダルを閉じる
         onClose();
         console.log('✅ モーダルを閉じました');
@@ -697,7 +697,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
         const focusableElements = modalRef.current.querySelectorAll(
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
-        
+
         const firstElement = focusableElements[0] as HTMLElement;
         const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
 
@@ -725,7 +725,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div 
+    <div
       className={styles.modalOverlay}
       onClick={handleOverlayClick}
       role="dialog"
@@ -733,7 +733,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
       aria-labelledby="diary-modal-title"
       aria-describedby="diary-modal-description"
     >
-      <div 
+      <div
         className={styles.modalContainer}
         ref={modalRef}
         role="document"
@@ -747,23 +747,23 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
         >
           <X size={20} />
         </button>
-        
+
         {/* モーダルヘッダー */}
         <div className={styles.modalHeader}>
-          <h2 
+          <h2
             id="diary-modal-title"
             className={styles.modalTitle}
           >
             {entry.activities.some(a => a !== '') ? '3行日記を編集' : '3行日記を作成'}
           </h2>
         </div>
-        
+
         {/* モーダルコンテンツ */}
         <div className={styles.modalContent}>
           {/* タイムスタンプとエラーメッセージ */}
           <div className={styles.timestampErrorContainer}>
             <div className={styles.entryTimestamp}>
-              {date && entry.time 
+              {date && entry.time
                 ? (() => {
                     // 日付の文字列をDate型に変換
                     const dateStr = date.replace(/年|月|日/g, '/').replace(/(\d+)\/(\d+)\/(\d+)/, '$1/$2/$3');
@@ -772,14 +772,14 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
                       // 正しい日付なら曜日を取得して表示
                       const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
                       const weekday = weekDays[d.getDay()];
-                      const weekdayClass = d.getDay() === 0 ? styles.sundayText : 
+                      const weekdayClass = d.getDay() === 0 ? styles.sundayText :
                                           d.getDay() === 6 ? styles.saturdayText : '';
-                      
+
                       // 年/月/日（曜）形式で表示
                       const year = d.getFullYear();
                       const month = String(d.getMonth() + 1).padStart(2, '0');
                       const day = String(d.getDate()).padStart(2, '0');
-                      
+
                       return (
                         <>
                           {year}/{month}/{day}（<span className={weekdayClass}>{weekday}</span>） {entry.time} の記録
@@ -794,7 +794,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
               </div>
             {/* エラーメッセージ表示 */}
             {formError && (
-              <div 
+              <div
                 className={styles.errorText}
                 role="alert"
                 aria-live="polite"
@@ -824,7 +824,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
                 aria-label="1行目（50文字まで）"
                 aria-describedby="line1-char-count"
               />
-              <span 
+              <span
                 id="line1-char-count"
                 className={styles.charCount}
                 aria-live="polite"
@@ -854,7 +854,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
                 aria-label="2行目（50文字まで）"
                 aria-describedby="line2-char-count"
               />
-              <span 
+              <span
                 id="line2-char-count"
                 className={styles.charCount}
                 aria-live="polite"
@@ -884,7 +884,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
                 aria-label="3行目（50文字まで）"
                 aria-describedby="line3-char-count"
               />
-              <span 
+              <span
                 id="line3-char-count"
                 className={styles.charCount}
                 aria-live="polite"
@@ -897,7 +897,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           {/* タグセクション */}
           <div className={styles.tagSection}>
             <label className={styles.inputLabel}>タグ</label>
-            
+
             {/* タグ入力フィールド */}
             <div className={styles.tagInputContainer}>
               <div className={styles.tagInputWrapper}>
@@ -926,7 +926,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
                 <div className={styles.tagSuggestions}>
                   <div className={styles.tagSuggestionsList}>
                     {allTags
-                      .filter(tag => 
+                      .filter(tag =>
                         tag.name.toLowerCase().includes(currentTag.toLowerCase()) &&
                         !selectedTags.includes(tag.name)
                       )
@@ -991,7 +991,7 @@ const EditDiaryModal: React.FC<EditDiaryModalProps> = ({
           </div>
 
           {/* パロット選択セクション */}
-          <div className={styles.modalParrotSection}>            
+          <div className={styles.modalParrotSection}>
             {/* パロットセレクターコンポーネント */}
             {user && (
               <ParrotSelector

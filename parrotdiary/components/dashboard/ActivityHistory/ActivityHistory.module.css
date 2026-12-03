@@ -378,11 +378,11 @@
     height: 60px;
     padding: 6px;
   }
-  
+
   .dayNumber {
     font-size: 14px;
   }
-  
+
   .activityCount {
     font-size: 10px;
     padding: 1px 4px;
@@ -397,21 +397,21 @@
   .calendarCard {
     padding: 12px;
   }
-  
+
   .title {
     font-size: 16px;
   }
-  
+
   .dayCell {
     height: 40px; /* さらに小さく */
     padding: 2px;
     border-radius: 6px;
   }
-  
+
   .dayNumber {
     font-size: 11px;
   }
-  
+
   .activityCount {
     font-size: 8px;
     padding: 0 2px;
@@ -420,34 +420,34 @@
     min-width: auto;
     height: auto;
   }
-  
+
   .weekdayHeaderCell {
     font-size: 10px;
     padding: 4px 0;
   }
-  
+
   /* レジェンドを簡素化 */
   .levelLegend {
     flex-wrap: wrap;
     padding: 4px;
     margin-top: 12px;
   }
-  
+
   .legendCell {
     width: 16px;
     height: 16px;
   }
-  
+
   .legendText {
     font-size: 10px;
   }
-  
+
   /* フィルターボタンのスタイルを調整 */
   .filterButtons {
     justify-content: center;
     gap: 6px;
   }
-  
+
   .filterButton {
     padding: 6px 10px;
     font-size: 12px;
@@ -464,7 +464,7 @@
     flex-direction: column;
     align-items: stretch;
   }
-  
+
   .filterButton {
     width: 100%;
     margin-bottom: 4px;
@@ -479,7 +479,7 @@
     transform: none; /* ホバーエフェクトを無効化 */
     box-shadow: none;
   }
-  
+
   /* タップ時のエフェクト */
   .dayCell:active {
     background-color: rgba(59, 130, 246, 0.1);

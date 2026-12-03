@@ -791,11 +791,11 @@
   .title {
     font-size: 2.5rem;
   }
-  
+
   .subtitle {
     font-size: 1.125rem;
   }
-  
+
   .button {
     padding: 0.75rem 2rem;
     font-size: 1.125rem;
@@ -805,11 +805,11 @@
   .form {
     gap: 1rem;
   }
-  
+
   .formGroup {
     gap: 0.5rem;
   }
-  
+
   .input {
     padding: 0.75rem;
   }
@@ -821,11 +821,11 @@
   .features {
     padding: 1rem;
   }
-  
+
   .featureGrid {
     gap: 1.5rem;
   }
-  
+
   .featureCard {
     padding: 2rem;
   }
@@ -833,15 +833,15 @@
   .collection {
     padding: 2rem;
   }
-  
+
   .collectionTitle {
     font-size: 2rem;
   }
-  
+
   .parrotGrid {
     gap: 1rem;
   }
-  
+
   .parrotItem {
     width: 4rem;
     height: 4rem;
@@ -849,12 +849,12 @@
   .ecoTitle {
     font-size: 2rem;
   }
-  
+
   .ecoDescription {
     font-size: 1.125rem;
     max-width: 36rem;
   }
-  
+
   .ecoDescription p {
     white-space: nowrap; /* 大きい画面では改行なしに */
     display: inline-block;
@@ -866,16 +866,16 @@
   .heroTitle {
     font-size: 4rem;
   }
-  
+
   .heroSubtitle {
     font-size: 1.5rem;
   }
-  
+
   .heroParrot {
     width: 10rem;
     height: 10rem;
   }
-  
+
   .featureGrid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -886,7 +886,7 @@
   .title {
     font-size: 3rem;
   }
-  
+
   .subtitle {
     font-size: 1.25rem;
     margin-bottom: 2rem;

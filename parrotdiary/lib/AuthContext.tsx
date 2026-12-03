@@ -41,14 +41,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const setupAuth = async () => {
       try {
         setIsLoading(true);
-        
+
         // 既存のセッションを取得
         const { data, error } = await supabase.auth.getSession();
-        
+
         if (error) {
           console.error('AuthContext: セッション取得エラー:', error);
         } else {
-          
+
           // 既存のセッションがあれば状態を更新
           if (data.session) {
             setSession(data.session);
@@ -68,7 +68,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // 認証状態変更の監視
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, currentSession) => {
-        
+
         // イベントに応じて状態を更新
         if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           setSession(currentSession);
@@ -96,12 +96,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const response = await supabase.auth.signInWithPassword({ email, password });
-      
+
       if (response.error) {
         console.error('AuthContext: ログインエラー:', response.error);
       } else {
       }
-      
+
       return response;
     } catch (error: unknown) {
       console.error('AuthContext: ログイン例外:', error);
@@ -119,7 +119,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const { error } = await supabase.auth.signOut();
-      
+
       if (error) {
         console.error('AuthContext: ログアウトエラー:', error);
       } else {

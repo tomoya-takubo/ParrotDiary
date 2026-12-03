@@ -66,15 +66,15 @@ const supabase = createClient(supabaseUrl, supabaseKey);
  * @param props.refreshKey データ再読み込み用のキー
  * @returns 活動履歴カレンダーコンポーネント
  */
-const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({ 
-  onCellClick, 
+const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
+  onCellClick,
   width = '100%',
   isGachaOpen = false,
   onSave,
   refreshKey,
 }) => {
   const { user, session, isLoading: authLoading } = useAuth();
-  
+
   const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MAX_AUTH_RETRIES = 3;
   const MONTHS_JP = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
@@ -86,7 +86,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
-  
+
   // エントリーデータ（日付ごと）
   const [entriesByDate, setEntriesByDate] = useState<Record<string, DBDiaryEntry[]>>({});
   // 選択されたセルデータ
@@ -123,16 +123,16 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
     try {
       // UTCの日時文字列をJSTのローカル日付に変換
       const date = new Date(dateString);
-      
+
       // JSTでの日付文字列を取得（YYYY-MM-DD形式）
       const year = date.getFullYear();
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
-      
+
       return `${year}-${month}-${day}`;
     } catch (error) {
       console.error('日付変換エラー:', error, 'for dateString:', dateString);
-      
+
       // フォールバック処理
       if (typeof dateString === 'string' && dateString.includes(' ')) {
         return dateString.split(' ')[0];
@@ -154,7 +154,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   };
-    
+
   /**
    * 日付を表示形式に変換（例: 2024年3月15日）
    */
@@ -191,7 +191,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
     const hours = String(recordedTime.getHours()).padStart(2, '0');
     const minutes = String(recordedTime.getMinutes()).padStart(2, '0');
     const timeStr = `${hours}:${minutes}`;
-      
+
     const activities = [dbEntry.line1];
     if (dbEntry.line2) activities.push(dbEntry.line2);
     if (dbEntry.line3) activities.push(dbEntry.line3);
@@ -267,16 +267,16 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
           setLoading(true);
           return;
         }
-        
+
         setLoading(true);
-        
+
         if (!user?.id || !session?.access_token) {
           console.log('認証情報を待機中またはログインしていません');
           setEntriesByDate({});
           setLoading(false);
           return;
         }
-          
+
         const userId = user.id;
         console.log('認証されたユーザーID:', userId);
 
@@ -284,9 +284,9 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
         const today = new Date();
         const sixMonthsAgo = new Date(today);
         sixMonthsAgo.setMonth(today.getMonth() - 6);
-        
+
         console.log(`ユーザーID ${userId} の活動履歴を取得中...`);
-        
+
         // ユーザー固有のデータを取得
         const { data, error } = await supabase
           .from('diary_entries')
@@ -299,7 +299,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
         // デバッグ出力
         console.log('取得したデータ:', data);
         console.log('今日の日付:', formatDateString(today));
-      
+
         // エラー処理
         if (error) {
           console.error('データ取得エラー:', error);
@@ -308,26 +308,26 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
           setLoading(false);
           return;
         }
-        
+
         console.log('取得した活動履歴:', data?.length || 0, '件');
-        
+
         // エントリーを日付ごとにグループ化
         const entriesByDate: Record<string, DBDiaryEntry[]> = {};
         data?.forEach((entry) => {
           const date = formatDateForComparison(entry.recorded_at);
-          
+
           console.log('✅ エントリー処理:', {
             entryId: entry.entry_id,
             recorded_at: entry.recorded_at,
             formatted_date: date
           });
-          
+
           if (!entriesByDate[date]) {
             entriesByDate[date] = [];
           }
           entriesByDate[date].push(entry as DBDiaryEntry);
         });
-        
+
         console.log('✅ 日付別エントリー:', entriesByDate);
         setEntriesByDate(entriesByDate);
         setError(null);
@@ -340,7 +340,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
         setLoading(false);
       }
     };
-    
+
     if (!authLoading || user?.id) {
       fetchDiaryEntries();
     }
@@ -353,30 +353,30 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
   const calendarGrid = useMemo(() => {
     const today = new Date();
     const todayStr = formatDateString(today);
-    
+
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
-    
+
     // 月の最初の日の曜日を取得（0: 日曜日, 1: 月曜日, ...）
     const firstDayOfMonth = new Date(year, month, 1);
     const firstDayOfWeek = firstDayOfMonth.getDay();
-    
+
     // 月の最終日を取得
     const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
-    
+
     // 前月の日数を取得（前月の表示用）
     const prevMonthLastDay = new Date(year, month, 0).getDate();
-    
+
     // カレンダーの行数を計算（最大6週間）
     const rowCount = Math.ceil((firstDayOfWeek + lastDayOfMonth) / 7);
-    
+
     // カレンダーグリッドを初期化
     const grid: CellData[][] = Array(rowCount).fill(null).map(() => Array(7).fill(null));
-    
+
     // 日付の設定
     let day = 1;
     let nextMonthFlag = false;
-    
+
     for (let row = 0; row < rowCount; row++) {
       for (let col = 0; col < 7; col++) {
         // グリッドの開始位置を計算
@@ -387,7 +387,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
           const prevYear = month === 0 ? year - 1 : year;
           const dateObj = new Date(prevYear, prevMonth, prevMonthDay);
           const dateStr = formatDateString(dateObj);
-          
+
           const entries = entriesByDate[dateStr] || [];
           grid[row][col] = {
             date: dateStr,
@@ -403,7 +403,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
           // 当月の日付
           const dateObj = new Date(year, month, day);
           const dateStr = formatDateString(dateObj);
-          
+
           const entries = entriesByDate[dateStr] || [];
           grid[row][col] = {
             date: dateStr,
@@ -415,14 +415,14 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
             isToday: dateStr === todayStr,
             isCurrentMonth: true
           };
-          
+
           // デバッグ用：エントリーがある日付の情報を出力
           if (entries.length > 0) {
             console.log(`📅 カレンダー: ${dateStr} に ${entries.length}件のエントリー（レベル${Math.min(entries.length, 4)}）`);
           }
-          
+
           day++;
-          
+
           // 月末に達したら次月フラグをオン
           if (day > lastDayOfMonth) {
             nextMonthFlag = true;
@@ -434,7 +434,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
           const nextYear = month === 11 ? year + 1 : year;
           const dateObj = new Date(nextYear, nextMonth, day);
           const dateStr = formatDateString(dateObj);
-          
+
           const entries = entriesByDate[dateStr] || [];
           grid[row][col] = {
             date: dateStr,
@@ -446,12 +446,12 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
             isToday: dateStr === todayStr,
             isCurrentMonth: false
           };
-          
+
           day++;
         }
       }
     }
-    
+
     return grid;
   }, [currentDate, entriesByDate]);
 
@@ -467,7 +467,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
         setAuthRetryCount(prev => prev + 1);
         setRefreshTrigger(prev => prev + 1);
       }, 2000);
-      
+
       return () => clearTimeout(timer);
     }
   }, [authLoading, authRetryCount]);
@@ -479,36 +479,36 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
    */
   const handleCellClick = useCallback(async (cell: CellData) => {
     if (isGachaOpen) return;
-  
+
     setSelectedDate(cell.date);
-  
+
     if (onCellClick) {
       onCellClick(cell.date);
     }
-  
+
     const entries = entriesByDate[cell.date] || [];
-    
+
     if (entries.length === 0) {
       setModalEntries([]);
       setShowModal(true); // 空の場合はすぐに表示
     } else {
       try {
         console.log("パロット情報取得開始:", entries.length, "件のエントリー");
-        
+
         // モーダルエントリーに変換（パロット情報も取得）
         const modalData = await Promise.all(entries.map(convertToModalEntry));
-        
+
         // デバッグのためにパロット情報の確認
         modalData.forEach((entry, index) => {
           console.log(`エントリー ${index} のパロット情報:`, entry.parrots);
         });
-        
+
         setModalEntries(modalData);
         setShowModal(true);
       } catch (error) {
         console.error("エントリー変換中にエラーが発生しました:", error);
         // エラー時も何かしらの結果を表示する
-        setModalEntries([]); 
+        setModalEntries([]);
         setShowModal(true);
       }
     }
@@ -528,16 +528,16 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
     // entry_id が string 型の場合は number に変換
     const convertedEntry = {
       ...entry,
-      entry_id: entry.entry_id !== undefined ? 
-        (typeof entry.entry_id === 'string' ? parseInt(entry.entry_id, 10) : entry.entry_id) : 
+      entry_id: entry.entry_id !== undefined ?
+        (typeof entry.entry_id === 'string' ? parseInt(entry.entry_id, 10) : entry.entry_id) :
         undefined
     };
-    
+
     setEditingEntry(convertedEntry);
     setIsEditModalOpen(true);
     setShowModal(false); // DiaryModalを閉じる
   }, []);
-  
+
   /**
    * 編集モーダルを閉じるハンドラー
    */
@@ -562,20 +562,20 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
   const handleDateChange = useCallback(async (newDisplayDate: string) => {
     console.log('日付変更:', newDisplayDate);
     const newDateString = parseDisplayDate(newDisplayDate);
-    
+
     if (newDateString) {
       try {
         setSelectedDate(newDateString);
-        
+
         // 新しい日付のデータを取得
         const entries = entriesByDate[newDateString] || [];
-        
+
         // データ変換処理
         let modalData: EditDiaryEntryType[] = [];
         if (entries.length > 0) {
           modalData = await Promise.all(entries.map(convertToModalEntry));
         }
-        
+
         // 処理完了後にモーダルエントリーを更新
         setModalEntries(modalData);
       } catch (error) {
@@ -595,15 +595,15 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
             活動記録 - {currentDate.getFullYear()}年{MONTHS_JP[currentDate.getMonth()]}
           </h2>
           <div className={styles.navigationButtons}>
-            <button 
-              className={styles.navButton} 
+            <button
+              className={styles.navButton}
               onClick={() => changeMonth(-1)}
               aria-label="前月"
             >
               <ChevronLeft size={20} />
             </button>
-            <button 
-              className={styles.navButton} 
+            <button
+              className={styles.navButton}
               onClick={() => changeMonth(1)}
               aria-label="翌月"
             >
@@ -628,14 +628,14 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
                   </div>
                 ))}
               </div>
-              
+
               {/* カレンダー本体 */}
               <div className={styles.monthlyGrid}>
                 {calendarGrid.map((week, weekIndex) => (
                   <div key={`week-${weekIndex}`} className={styles.weekRow}>
                     {week.map((cell, dayIndex) => (
-                      <div 
-                        key={`day-${weekIndex}-${dayIndex}`} 
+                      <div
+                        key={`day-${weekIndex}-${dayIndex}`}
                         className={`
                           ${styles.dayCell}
                           ${cell ? styles[`level${cell.level}`] : ''}
@@ -649,7 +649,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
                             <div className={styles.dayCellContent}>
                               <span className={styles.dayNumber}>{cell.day}</span>
                               {cell.count > 0 && (
-                                <span 
+                                <span
                                   className={styles.activityCount}
                                   title={`${cell.count}件のアクティビティ`}
                                 >
@@ -665,7 +665,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
                 ))}
               </div>
             </div>
-            
+
             {/* レベル説明 */}
             <div className={styles.levelLegend}>
               <span className={styles.legendText}>少ない</span>
@@ -679,9 +679,9 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
           </div>
         )}
       </div>
-      
+
       {/* 日記モーダル */}
-      <DiaryModal 
+      <DiaryModal
         isOpen={showModal}
         onClose={handleCloseModal}
         date={selectedDate ? formatDisplayDate(selectedDate) : null}
@@ -691,7 +691,7 @@ const ActivityHistory: React.FC<ActivityHistoryProps> = React.memo(({
         onEditEntry={handleEditEntry}
         onDateChange={handleDateChange}
       />
-      
+
       {/* 編集モーダル */}
       {isEditModalOpen && editingEntry && (
         <EditDiaryModal

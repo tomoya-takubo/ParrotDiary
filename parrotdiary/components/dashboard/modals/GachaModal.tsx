@@ -79,16 +79,16 @@ const GachaModal: React.FC<GachaModalProps> = ({ isOpen, onClose, tickets = 3 })
   if (!isOpen) return null;
 
   return (
-    <div 
-      className={styles.modalOverlay} 
+    <div
+      className={styles.modalOverlay}
       onClick={handleOverlayClick}
     >
       <div className={styles.modalContainer}>
         {/* モーダルヘッダー */}
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>ガチャ</h2>
-          <button 
-            onClick={onClose} 
+          <button
+            onClick={onClose}
             className={styles.closeButton}
           >
             <X size={24} />
@@ -125,9 +125,9 @@ const GachaModal: React.FC<GachaModalProps> = ({ isOpen, onClose, tickets = 3 })
         {/* 結果表示 - 獲得アイテム表示 */}
         {animationState === 'result' && result && (
           <div className={styles.resultState}>
-            <Image 
-              src={result.image} 
-              alt={result.name} 
+            <Image
+              src={result.image}
+              alt={result.name}
               width={200}
               height={200}
               className={styles.resultImage}

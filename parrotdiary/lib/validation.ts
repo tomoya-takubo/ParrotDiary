@@ -40,7 +40,7 @@ export function validateEmailFormat(email: string): {
   message: string;
 } {
   const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
-  
+
   if (!email) return {
     isValid: false,
     message: 'メールアドレスを入力してください'

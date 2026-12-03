@@ -17,12 +17,12 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
-  
+
   // フォーム処理状態
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  
+
   // パスワード強度と要件の状態
   const [passwordStrength, setPasswordStrength] = useState<'weak' | 'medium' | 'strong' | null>(null);
   const [requirements, setRequirements] = useState({
@@ -32,7 +32,7 @@ export default function ResetPasswordPage() {
     number: false,
     special: false
   });
-  
+
   const router = useRouter();
 
   /**
@@ -67,7 +67,7 @@ export default function ResetPasswordPage() {
 
     // パスワード強度の計算
     const metRequirements = [hasLength, hasUppercase, hasLowercase, hasNumber, hasSpecial].filter(Boolean).length;
-    
+
     if (metRequirements <= 2) {
       setPasswordStrength('weak');
     } else if (metRequirements <= 4) {
@@ -154,7 +154,7 @@ export default function ResetPasswordPage() {
       <div className={styles.resetPasswordCard}>
         {/* オプション: ロゴを追加 */}
         {/* <img src="/logo.svg" alt="Logo" className={styles.resetLogo} /> */}
-        
+
         <h1 className={styles.resetTitle}>新しいパスワードを設定</h1>
         <p className={styles.resetSubtitle}>安全なパスワードを入力して、アカウントを保護してください</p>
 
@@ -186,8 +186,8 @@ export default function ResetPasswordPage() {
                 placeholder="新しいパスワードを入力"
                 required
               />
-              <div 
-                className={styles.passwordIcon} 
+              <div
+                className={styles.passwordIcon}
                 onClick={togglePasswordVisibility}
                 role="button"
                 tabIndex={0}
@@ -196,21 +196,21 @@ export default function ResetPasswordPage() {
                 {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
               </div>
             </div>
-            
+
             {/* パスワード強度メーター */}
             {password && (
               <div className={styles.passwordStrengthMeter}>
-                <div 
+                <div
                   className={`
-                    ${styles.passwordStrengthIndicator} 
-                    ${passwordStrength === 'weak' ? styles.strengthWeak : ''} 
-                    ${passwordStrength === 'medium' ? styles.strengthMedium : ''} 
+                    ${styles.passwordStrengthIndicator}
+                    ${passwordStrength === 'weak' ? styles.strengthWeak : ''}
+                    ${passwordStrength === 'medium' ? styles.strengthMedium : ''}
                     ${passwordStrength === 'strong' ? styles.strengthStrong : ''}
                   `}
                 ></div>
               </div>
             )}
-            
+
             {/* パスワード要件リスト */}
             <div className={styles.passwordRequirements}>
               <div className={`${styles.requirement} ${requirements.length ? styles.requirementMet : ''}`}>
@@ -249,8 +249,8 @@ export default function ResetPasswordPage() {
                 placeholder="パスワードをもう一度入力"
                 required
               />
-              <div 
-                className={styles.passwordIcon} 
+              <div
+                className={styles.passwordIcon}
                 onClick={toggleConfirmPasswordVisibility}
                 role="button"
                 tabIndex={0}
@@ -259,12 +259,12 @@ export default function ResetPasswordPage() {
                 {confirmPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
               </div>
             </div>
-            
+
             {/* パスワード一致インジケーター */}
             {confirmPassword && password && (
               <div className={styles.requirement} style={{ marginTop: '0.5rem' }}>
-                {confirmPassword === password ? 
-                  <><Check size={14} className={styles.requirementIcon} style={{ color: '#16a34a' }} /> <span style={{ color: '#16a34a' }}>パスワードが一致しています</span></> : 
+                {confirmPassword === password ?
+                  <><Check size={14} className={styles.requirementIcon} style={{ color: '#16a34a' }} /> <span style={{ color: '#16a34a' }}>パスワードが一致しています</span></> :
                   <><X size={14} className={styles.requirementIcon} style={{ color: '#dc2626' }} /> <span style={{ color: '#dc2626' }}>パスワードが一致していません</span></>
                 }
               </div>

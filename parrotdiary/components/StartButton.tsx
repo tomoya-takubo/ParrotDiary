@@ -18,10 +18,10 @@ interface EnhanceTapAreaProps {
 
 /**
  * アプリケーション開始ボタンコンポーネント
- * 
+ *
  * ユーザー認証の入り口となるボタンを提供します。
  * クリックすると認証モーダルを表示し、ユーザーのログインまたは新規登録を促します。
- * 
+ *
  * @returns React コンポーネント
  */
 export default function StartButton() {
@@ -36,17 +36,17 @@ export default function StartButton() {
    * タップエリアを拡大する高階コンポーネント
    * モバイルデバイスでのユーザビリティを向上させるため、
    * ボタンの実際のタップ可能領域を拡大します。
-   * 
+   *
    * @param {EnhanceTapAreaProps} props - コンポーネントのプロパティ
    * @returns {JSX.Element} - 拡大されたタップエリアを持つコンポーネント
    */
-  const EnhanceTapArea: React.FC<EnhanceTapAreaProps> = ({ 
-    children, 
-    padding = '8px' 
+  const EnhanceTapArea: React.FC<EnhanceTapAreaProps> = ({
+    children,
+    padding = '8px'
   }) => {
     return (
-      <div style={{ 
-        padding, 
+      <div style={{
+        padding,
         margin: `-${padding}`,
         display: 'inline-block'
       }}>
@@ -70,18 +70,18 @@ export default function StartButton() {
     try {
       // すでにローディング中なら何もしない
       if (isLoading) return;
-      
+
       // ボタンクリック時にローディング状態を設定
       setIsLoading(true);
-      
+
       // セッションをチェックする前に強制的にセッションをクリア
       await supabase.auth.signOut();
-      
+
       // モーダルを表示
       setIsModalOpen(true);
       // ローディング状態を解除
       setIsLoading(false);
-      
+
     } catch (error: unknown) {
       console.error('認証確認エラー:', error);
       // エラーが発生した場合は安全のためモーダルを表示
@@ -127,7 +127,7 @@ export default function StartButton() {
   return (
     <>
       <EnhanceTapArea>
-        <button 
+        <button
           className={styles.button}
           onClick={handleButtonClick}
           disabled={isLoading}
@@ -136,16 +136,16 @@ export default function StartButton() {
           {isLoading ? 'ロード中...' : 'はじめる'}
         </button>
       </EnhanceTapArea>
-      
-      <AuthModal 
-        isOpen={isModalOpen} 
+
+      <AuthModal
+        isOpen={isModalOpen}
         onClose={handleModalClose}
         key={isModalOpen ? 'open' : 'closed'}
       />
-      
+
       {/* グローバルローディングオーバーレイ - 認証確認中またはボタンが無効化されている時に表示 */}
       {isLoading && (
-        <div 
+        <div
           className={styles.globalOverlay}
           role="alert"
           aria-busy="true"

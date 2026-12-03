@@ -32,10 +32,10 @@ type DiaryModalProps = {
  * 日記モーダルコンポーネント
  * 日記エントリーを表示し、ナビゲーション機能を提供する
  */
-const DiaryModal: React.FC<DiaryModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  date, 
+const DiaryModal: React.FC<DiaryModalProps> = ({
+  isOpen,
+  onClose,
+  date,
   entries,
   isToday,
   onEditEntry,
@@ -51,7 +51,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
     const day = date.getDate();
-    
+
     return `${year}年${month}月${day}日`;
   };
 
@@ -96,16 +96,16 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
    */
   const navigateToPreviousDay = () => {
     if (isLoading) return; // ローディング中は操作を無効化
-    
+
     console.log('前日ボタンがクリックされました');
     console.log('現在の日付:', date);
     console.log('onDateChangeは存在しますか?', !!onDateChange);
-    
+
     if (!date || !onDateChange) return;
-    
+
     try {
       setIsLoading(true); // ローディング状態を開始
-      
+
       // 日付文字列をDateオブジェクトに変換（より堅牢な方法）
       const matches = date.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
       if (!matches) {
@@ -119,18 +119,18 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
       const year = parseInt(yearStr);
       const month = parseInt(monthStr) - 1; // JavaScriptの月は0-11
       const day = parseInt(dayStr);
-      
+
       console.log('解析された日付:', year, month + 1, day);
-      
+
       const currentDate = new Date(year, month, day);
-      
+
       // 前日の日付を計算
       currentDate.setDate(currentDate.getDate() - 1);
-      
+
       // yyyy年MM月dd日 形式に変換
       const newDateStr = formatDateToJapanese(currentDate);
       console.log('新しい日付:', newDateStr);
-      
+
       // 親コンポーネントに通知
       onDateChange(newDateStr);
     } catch (e) {
@@ -145,16 +145,16 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
    */
   const navigateToNextDay = () => {
     if (isLoading) return; // ローディング中は操作を無効化
-    
+
     console.log('翌日ボタンがクリックされました');
     console.log('現在の日付:', date);
     console.log('onDateChangeは存在しますか?', !!onDateChange);
-    
+
     if (!date || !onDateChange) return;
-    
+
     try {
       setIsLoading(true); // ローディング状態を開始
-      
+
       // 日付文字列をDateオブジェクトに変換（より堅牢な方法）
       const matches = date.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
       if (!matches) {
@@ -162,24 +162,24 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
         setIsLoading(false);
         return;
       }
-      
+
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const [_, yearStr, monthStr, dayStr] = matches;
       const year = parseInt(yearStr);
       const month = parseInt(monthStr) - 1; // JavaScriptの月は0-11
       const day = parseInt(dayStr);
-      
+
       console.log('解析された日付:', year, month + 1, day);
-      
+
       const currentDate = new Date(year, month, day);
-      
+
       // 翌日の日付を計算
       currentDate.setDate(currentDate.getDate() + 1);
-      
+
       // 現在の日付（今日）
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
+
       // 今日より未来の日付は選択できないようにする
       if (currentDate <= today) {
         const newDateStr = formatDateToJapanese(currentDate);
@@ -211,7 +211,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
-      
+
       if (e.key === 'ArrowLeft') {
         navigateToPreviousDay();
       } else if (e.key === 'ArrowRight') {
@@ -220,9 +220,9 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
         onClose();
       }
     };
-    
+
     window.addEventListener('keydown', handleKeyDown);
-    
+
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -232,14 +232,14 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div 
+    <div
       className={styles.modalOverlay}
       onClick={handleOverlayClick}
     >
       <div className={styles.modalContentWrapper}>
         {/* 左ナビゲーションボタン */}
-        <button 
-          className={`${styles.modalNavButton} ${styles.modalNavButtonLeft} ${isLoading ? styles.loading : ''}`} 
+        <button
+          className={`${styles.modalNavButton} ${styles.modalNavButtonLeft} ${isLoading ? styles.loading : ''}`}
           onClick={(e) => {
             e.stopPropagation();
             navigateToPreviousDay();
@@ -249,7 +249,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
         >
           <ChevronLeft size={24} />
         </button>
-        
+
         {/* メインコンテンツ */}
         <div className={styles.modalContainer}>
           {/* ローディングインジケーター */}
@@ -258,7 +258,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
               <div className={styles.spinner}></div>
             </div>
           )}
-          
+
           {/* ヘッダー */}
           <div className={styles.modalHeader}>
             <div className={styles.headerTitleContainer}>
@@ -266,7 +266,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
               <h2 className={styles.modalTitle}>
                 {(() => {
                   if (!date) return 'の記録';
-                  
+
                   // 日付から曜日を取得する
                   const matches = date.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
                   if (matches) {
@@ -275,29 +275,29 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
                     const year = parseInt(yearStr);
                     const month = parseInt(monthStr) - 1; // JavaScriptの月は0-11
                     const day = parseInt(dayStr);
-                    
+
                     const dateObj = new Date(year, month, day);
                     const dayOfWeek = dateObj.getDay(); // 0:日曜日, 1:月曜日, ..., 6:土曜日
                     const weekDays = ['日', '月', '火', '水', '木', '金', '土'];
                     const weekDay = weekDays[dayOfWeek];
-                    
+
                     // 曜日のクラス名を決定
-                    const weekdayClass = dayOfWeek === 0 ? styles.sundayText : 
+                    const weekdayClass = dayOfWeek === 0 ? styles.sundayText :
                                         dayOfWeek === 6 ? styles.saturdayText : '';
-                    
+
                     return (
                       <>
                         {date}（<span className={weekdayClass}>{weekDay}</span>）の記録
                       </>
                     );
                   }
-                  
+
                   return `${date}の記録`;
                 })()}
               </h2>
             </div>
-            <button 
-              onClick={onClose} 
+            <button
+              onClick={onClose}
               className={styles.closeButton}
             >
               <X size={24} />
@@ -307,7 +307,7 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
           {/* 記録追加ボタン（今日の日付の場合のみ表示） */}
           {isToday && (
             <div className={styles.addRecordTop}>
-              <button 
+              <button
                 className={styles.addRecordButton}
                 onClick={handleAddRecordClick}
               >
@@ -347,26 +347,26 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
                       </button>
                     </div>
                   </div>
-                  
+
                   {/* アクティビティリストとパロット表示 */}
                   <div className={styles.entryContent}>
                     {/* アクティビティリスト */}
                     <div className={styles.activitiesSection}>
                       {entry.activities.filter(Boolean).map((activity, actIndex) => (
-                        <div 
-                          key={actIndex} 
+                        <div
+                          key={actIndex}
                           className={styles.activityItem}
                         >
                           {activity}
                         </div>
                       ))}
                     </div>
-                  
+
                     {/* パロットGIFの表示 */}
                     {entry.parrots && entry.parrots.length > 0 ? (
                       <div className={styles.parrotContainer}>
                         {entry.parrots.map((parrot, parrotIndex) => (
-                          <img 
+                          <img
                             key={parrotIndex}
                             src={parrot}
                             alt={`Parrot ${parrotIndex + 1}`}
@@ -389,10 +389,10 @@ const DiaryModal: React.FC<DiaryModalProps> = ({
             )}
           </div>
         </div>
-        
+
         {/* 右ナビゲーションボタン */}
-        <button 
-          className={`${styles.modalNavButton} ${styles.modalNavButtonRight} ${isLoading ? styles.loading : ''}`} 
+        <button
+          className={`${styles.modalNavButton} ${styles.modalNavButtonRight} ${isLoading ? styles.loading : ''}`}
           onClick={(e) => {
             e.stopPropagation();
             navigateToNextDay();

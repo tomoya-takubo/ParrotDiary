@@ -333,20 +333,20 @@
   .modalContentWrapper {
     max-width: 90%;
   }
-  
+
   .modalNavButton {
     width: 50px;
     height: 50px;
   }
-  
+
   .modalNavButtonLeft {
     left: -25px;
   }
-  
+
   .modalNavButtonRight {
     right: -25px;
   }
-  
+
   .modalContainer {
     padding: 20px;
   }
@@ -363,18 +363,18 @@
     line-height: 1;
     gap: 4px;
   }
-  
+
   .entryTag {
     font-size: 12px;
     padding: 4px 8px;
     line-height: 1;
   }
-  
+
   /* モーダル背景の修正 - 透過を防ぐ */
   .modalOverlay {
     background-color: rgba(0, 0, 0, 0.6);
   }
-  
+
   .modalContainer {
     background-color: #ffffff;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -387,24 +387,24 @@
   .modalContentWrapper {
     width: 95%;
   }
-  
+
   .modalNavButton {
     width: 45px;
     height: 45px;
   }
-  
+
   .modalNavButtonLeft {
     left: -8px;
   }
-  
+
   .modalNavButtonRight {
     right: -8px;
   }
-  
+
   .modalContainer {
     padding: 16px;
   }
-  
+
   .entryTags {
     width: 100%;
     display: flex;
@@ -417,17 +417,17 @@
     scrollbar-width: thin;
     scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
   }
-  
+
   /* スクロールバーをカスタマイズ */
   .entryTags::-webkit-scrollbar {
     height: 3px;
   }
-  
+
   .entryTags::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.2);
     border-radius: 3px;
   }
-  
+
   .entryTag {
     flex-shrink: 0; /* タグの縮小を防止 */
     white-space: nowrap; /* テキストを折り返さない */
@@ -444,7 +444,7 @@
     box-sizing: border-box;
     vertical-align: middle;
   }
-  
+
   .editButton {
     flex-shrink: 0; /* ボタンの縮小を防止 */
     font-size: 12px;
@@ -459,18 +459,18 @@
     justify-content: center;
     gap: 4px;
   }
-  
+
   /* エントリーヘッダーの調整 */
   .entryHeader {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
-  
+
   .entryTime {
     margin-bottom: 4px;
   }
-    
+
   .modalTitle {
     font-size: 20px;
   }

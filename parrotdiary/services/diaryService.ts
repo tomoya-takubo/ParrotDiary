@@ -65,7 +65,7 @@ interface TagData {
  * Supabaseとの通信を担当します
  */
 export const diaryService = {
-  
+
   /**
    * ユーザーの日記エントリーを取得
    * @param userId ユーザーID
@@ -75,7 +75,7 @@ export const diaryService = {
   async getUserDiaryEntries(userId: string, limit = 100): Promise<DiaryEntry[]> {
     try {
       console.log('DiaryService: ユーザー日記エントリー取得開始', { userId });
-      
+
       // 最初に日記エントリーを取得
       const { data: entriesData, error: entriesError } = await supabase
         .from('diary_entries')
@@ -129,18 +129,18 @@ export const diaryService = {
 
       // エントリーごとのタグをマッピング
       const entryTagsMap: Record<string, string[]> = {};
-      
+
       if (tagUsagesData) {
         // 型アサーションを使用して正しい型に変換
         const typedTagUsagesData = tagUsagesData as TagUsageData[];
-        
+
         typedTagUsagesData.forEach(usage => {
           const entryId = usage.entry_id;
-          
+
           if (!entryTagsMap[entryId]) {
             entryTagsMap[entryId] = [];
           }
-          
+
           // タグが存在し、名前がある場合のみ追加
           if (usage.tags && usage.tags.name) {
             const tagName = String(usage.tags.name);
@@ -180,7 +180,7 @@ export const diaryService = {
   async getUserTags(userId: string): Promise<TagWithCount[]> {
     try {
       console.log('DiaryService: ユーザータグ取得開始', { userId });
-      
+
       // まずユーザーのタグ使用履歴を取得
       const { data: usageData, error: usageError } = await supabase
         .from('tag_usage_histories')
@@ -203,7 +203,7 @@ export const diaryService = {
       interface TagUsage {
         tag_id: string;
       }
-      
+
       const typedUsageData = usageData as TagUsage[];
 
       // タグIDの配列を作成し、重複を除去
@@ -258,7 +258,7 @@ export const diaryService = {
   async getDiaryEntryById(entryId: string): Promise<DiaryEntry | null> {
     try {
       console.log('DiaryService: 日記エントリー詳細取得開始', { entryId });
-      
+
       // 日記エントリーを取得
       const { data: entry, error: entryError } = await supabase
         .from('diary_entries')
@@ -306,9 +306,9 @@ export const diaryService = {
             name?: string;
           }
         }
-        
+
         const typedTagUsages = tagUsages as TagUsageWithTags[];
-        
+
         typedTagUsages.forEach(usage => {
           if (usage.tags && usage.tags.name) {
             const tagName = String(usage.tags.name);
@@ -345,14 +345,14 @@ export const diaryService = {
   async deleteEntry(entryId: string | number): Promise<boolean> {
     try {
       console.log('DiaryService: 日記エントリー削除開始', { entryId });
-      
+
       // パロットアイコンを直接削除（select文ではなく、直接deleteクエリを実行）
       try {
         const { error: parrotIconsDeleteError } = await supabase
           .from('diary_parrot_icons')
           .delete()
           .eq('entry_id', entryId);
-        
+
         if (parrotIconsDeleteError) {
           // エラーが「存在しない」というエラーでなければログを出力
           if (parrotIconsDeleteError.code !== 'PGRST116') {
@@ -364,14 +364,14 @@ export const diaryService = {
       } catch (error: unknown) {
         console.error('DiaryService: パロットアイコン削除処理エラー:', error);
       }
-      
+
       // タグ使用履歴を削除
       try {
         const { error: tagUsageDeleteError } = await supabase
           .from('tag_usage_histories')
           .delete()
           .eq('entry_id', entryId);
-        
+
         if (tagUsageDeleteError) {
           console.error('DiaryService: タグ使用履歴削除エラー:', tagUsageDeleteError);
         } else {
@@ -380,14 +380,14 @@ export const diaryService = {
       } catch (error: unknown) {
         console.error('DiaryService: タグ使用履歴削除処理エラー:', error);
       }
-      
+
       // RPC関数を呼び出して、すべての関連データを一度に削除
       try {
         const { error: rpcError } = await supabase
-          .rpc('delete_diary_entry_with_relations', { 
-            entry_id_param: entryId 
+          .rpc('delete_diary_entry_with_relations', {
+            entry_id_param: entryId
           });
-          
+
         if (rpcError) {
           console.error('DiaryService: RPC削除エラー:', rpcError);
           // RPCが使えない場合は、通常の削除を試みる
@@ -395,7 +395,7 @@ export const diaryService = {
             .from('diary_entries')
             .delete()
             .eq('entry_id', entryId);
-            
+
           if (directDeleteError) {
             console.error('DiaryService: 日記エントリー削除エラー:', directDeleteError);
             throw directDeleteError;
@@ -410,12 +410,12 @@ export const diaryService = {
           // トランザクションではないため、順序が重要
           await supabase.from('diary_parrot_icons').delete().eq('entry_id', entryId);
           await supabase.from('tag_usage_histories').delete().eq('entry_id', entryId);
-          
+
           const { error: finalDeleteError } = await supabase
             .from('diary_entries')
             .delete()
             .eq('entry_id', entryId);
-            
+
           if (finalDeleteError) {
             console.error('DiaryService: 最終的な日記エントリー削除エラー:', finalDeleteError);
             throw finalDeleteError;
@@ -425,7 +425,7 @@ export const diaryService = {
           throw finalError;
         }
       }
-      
+
       console.log('DiaryService: 日記エントリー削除成功', { entryId });
       return true;
     } catch (error: unknown) {

@@ -104,12 +104,12 @@ const rarityUUIDToType: Record<string, RarityType> = {
 const getRarityType = (rarityId: string): RarityType => {
   // 念のためtrimを行い、小文字に統一
   const cleanedId = rarityId.trim().toLowerCase();
-  
+
   // 完全一致でマッピングを試みる
   if (rarityUUIDToType[cleanedId]) {
     return rarityUUIDToType[cleanedId];
   }
-  
+
   // 部分一致でマッピングを試みる（最初の8文字で比較）
   const partialId = cleanedId.substring(0, 8);
   for (const [key, value] of Object.entries(rarityUUIDToType)) {
@@ -118,7 +118,7 @@ const getRarityType = (rarityId: string): RarityType => {
       return value;
     }
   }
-  
+
   // フォールバック
   console.warn(`未知のrarity_idです: ${rarityId}`);
   return 'normal';
@@ -181,14 +181,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
   const [gifUrl, setGifUrl] = useState<string | null>(null);  // ガチャアニメーションのGIF URL
   const [tickets, setTickets] = useState<number>(0);          // チケット枚数
   const [error, setError] = useState<string | null>(null);    // エラーメッセージ
-  
+
   // 複数ガチャの状態管理
   const [gachaCount, setGachaCount] = useState<number>(1);    // ガチャ回数
   const [gachaResults, setGachaResults] = useState<GachaResult[]>([]);  // ガチャ結果の配列
   const [showDetail, setShowDetail] = useState(false);        // 詳細表示モード
   const [detailParrot, setDetailParrot] = useState<GachaResult | null>(null); // 詳細表示するパロット
   const [allRevealed, setAllRevealed] = useState(false);      // すべての結果が表示されたか
-  
+
   // 単一ガチャ演出用の状態
   const [showingSingleResult, setShowingSingleResult] = useState(false); // 単一ガチャ結果表示
   const [currentSingleParrot, setCurrentSingleParrot] = useState<GachaResult | null>(null); // 単一ガチャのパロット
@@ -212,7 +212,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
       setAllRevealed(false);
       setShowingSingleResult(false);
       setCurrentSingleParrot(null);
-      
+
       // セッションストレージから状態を復元（もしあれば）
       const savedState = sessionStorage.getItem('gachaState');
       if (savedState) {
@@ -227,7 +227,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
           console.error('ガチャ状態の復元エラー:', e);
         }
       }
-      
+
       // ビジビリティ変更イベントのリスナーを追加
       const handleVisibilityChange = () => {
         if (document.visibilityState === 'visible') {
@@ -247,9 +247,9 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
           }
         }
       };
-      
+
       document.addEventListener('visibilitychange', handleVisibilityChange);
-      
+
       // クリーンアップ関数
       return () => {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
@@ -280,7 +280,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         const focusableElements = modalContentRef.current.querySelectorAll(
           'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         );
-        
+
         const firstElement = focusableElements[0] as HTMLElement;
         const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
 
@@ -341,17 +341,17 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
       setError('ガチャを利用するにはログインが必要です');
       return;
     }
-  
+
     try {
       console.log('チケット情報を取得中...');
       console.log('ユーザーID:', user.id);
-  
+
       const { data, error } = await supabase
         .from('gacha_tickets')
         .select('ticket_count, last_updated')
         .eq('user_id', user.id)
         .single();
-  
+
       if (error) {
         console.error('チケット情報取得エラー:', error);
         if (error.code === 'PGRST116') {
@@ -362,7 +362,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         setError(`チケット情報の取得に失敗しました: ${error.message}`);
         return;
       }
-  
+
       console.log('取得したチケット情報:', data);
       if (data) {
         // チケット数を状態に設定
@@ -376,13 +376,13 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
       setError(`予期せぬエラーが発生しました: ${(err as Error).message}`);
     }
   };
-  
+
   /**
    * 初期チケットレコードを作成
    */
   const createInitialTicketRecord = async () => {
     if (!user) return;
-  
+
     try {
       const { error } = await supabase
         .from('gacha_tickets')
@@ -393,13 +393,13 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
             last_updated: getJSTISOString()
           }
         ]);
-  
+
       if (error) {
         console.error('チケット初期化エラー:', error);
         setError(`チケットの初期化に失敗しました: ${error.message}`);
         return;
       }
-  
+
       console.log('チケットを初期化しました');
       setTickets(5);
     } catch (err) {
@@ -407,14 +407,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
       setError(`予期せぬエラーが発生しました: ${(err as Error).message}`);
     }
   };
-  
+
   /**
    * チケットを消費する関数
    * @param amount 消費するチケット数
    */
   const consumeTickets = async (amount: number): Promise<boolean> => {
     if (!user) return false;
-    
+
     try {
       // まず最新のチケット情報を取得
       const { data: currentTickets, error: fetchError } = await supabase
@@ -441,7 +441,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
       // チケット数を減らす
       const { error } = await supabase
         .from('gacha_tickets')
-        .update({ 
+        .update({
           ticket_count: newTicketCount,
           last_updated: getJSTISOString()
         })
@@ -469,33 +469,33 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
       setError('ガチャを実行するにはログインが必要です');
       return;
     }
-    
+
     // チケット数が足りるか確認
     if (tickets < count) {
       setError(`チケットが足りません。必要: ${count}枚, 所持: ${tickets}枚`);
       return;
     }
-    
+
     setError(null);
     setProcessing(true);
-    
+
     try {
       // 1. チケットを一括消費
       const ticketsConsumed = await consumeTickets(count);
       if (!ticketsConsumed) {
         throw new Error('チケットの消費に失敗しました');
       }
-      
+
       // チケット消費後、親コンポーネントのコールバックを呼び出して画面更新
       startGacha();
-      
+
       // 2. パロットを一括で抽選する (すべてのパロットを一度に取得して、ランダム選択)
       const { data: allParrots, error: parrotsError } = await supabase.from('parrots').select('*');
-      
+
       if (parrotsError || !allParrots || allParrots.length === 0) {
         throw new Error('パロット取得エラー: ' + parrotsError?.message);
       }
-      
+
       // ランダム抽選関数
       const getRandomParrot = () => {
         const randomIndex = Math.floor(Math.random() * allParrots.length);
@@ -503,10 +503,10 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         const rarityType = getRarityType(selectedParrot.rarity_id);
         return { parrot: selectedParrot, rarityType };
       };
-      
+
       // 指定した回数分のパロットを抽選
       const selectedParrots = Array.from({ length: count }, () => getRandomParrot());
-      
+
       // 3. 抽選結果をユーザーのコレクションに一括で登録する
       if (user) {
         // 3.1. 現在の所持パロット情報を一括取得
@@ -516,12 +516,12 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
           .select('*')
           .eq('user_id', user.id)
           .in('parrot_id', parrotIds);
-        
+
         if (fetchError) {
           console.error('既存パロット確認エラー詳細:', fetchError);
           throw new Error('既存パロット確認エラー: ' + fetchError.message);
         }
-        
+
         // 3.2. 新規パロットと更新パロットに分ける
         const existingParrotMap = new Map<string, UserParrot>();
         if (existingParrots) {
@@ -529,14 +529,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
             existingParrotMap.set(parrot.parrot_id, parrot);
           });
         }
-        
+
         // 型を明示的に定義
         const newParrots: UserParrot[] = [];
         const updateParrots: UserParrot[] = [];
-        
+
         // 現在時刻を一度だけ取得
         const currentTime = getJSTISOString();
-        
+
         selectedParrots.forEach(({ parrot }) => {
           if (existingParrotMap.has(parrot.parrot_id)) {
             // 既存パロットの場合は更新
@@ -562,7 +562,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         // 3.3. データベース操作を実行する関数
         const executePromises = async () => {
           const results = [];
-          
+
           try {
             // 1. 最初に全パロットに対して既存パロット情報を取得する
             const parrotIds = [...newParrots, ...updateParrots].map(p => p.parrot_id);
@@ -571,9 +571,9 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
               .select('parrot_id, obtain_count')
               .eq('user_id', user.id)
               .in('parrot_id', parrotIds);
-            
+
             console.log('既存パロット情報:', existingUserParrots);
-            
+
             // 既存パロットのマップを作成
             const existingParrotMap = new Map();
             if (existingUserParrots) {
@@ -581,7 +581,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                 existingParrotMap.set(p.parrot_id, p.obtain_count);
               });
             }
-            
+
             // 2. すべてのパロットを処理する
             for (const parrot of [...newParrots, ...updateParrots]) {
               try {
@@ -589,7 +589,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                   // 既存パロットの場合は更新
                   const currentCount = existingParrotMap.get(parrot.parrot_id) || 0;
                   const newCount = currentCount + 1; // 常に1増やす
-                  
+
                   const result = await supabase
                     .from('user_parrots')
                     .update({
@@ -598,7 +598,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                     })
                     .eq('user_id', user.id)
                     .eq('parrot_id', parrot.parrot_id);
-                  
+
                   console.log(`パロット更新 (ID: ${parrot.parrot_id}):`, result);
                 } else {
                   // 新規パロットの場合は挿入
@@ -610,9 +610,9 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                       obtained_at: currentTime,
                       obtain_count: 1
                     });
-                  
+
                   console.log(`パロット新規追加 (ID: ${parrot.parrot_id}):`, result);
-                  
+
                   // 追加した場合、マップに追加して次回から更新処理にする
                   existingParrotMap.set(parrot.parrot_id, 1);
                 }
@@ -620,7 +620,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                 console.error(`パロット処理エラー (ID: ${parrot.parrot_id}):`, err);
               }
             }
-            
+
             // 3. ガチャ履歴を一括登録
             try {
               const historyRecords = selectedParrots.map(({ parrot }) => ({
@@ -628,14 +628,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                 parrot_id: parrot.parrot_id,
                 executed_at: currentTime
               }));
-              
+
               const historyResult = await supabase.from('gacha_history').insert(historyRecords);
               console.log('ガチャ履歴登録結果:', historyResult);
               results.push(historyResult);
             } catch (err) {
               console.error('ガチャ履歴登録エラー:', err);
             }
-            
+
             return results;
           } catch (error) {
             console.error('データベース操作エラー:', error);
@@ -646,14 +646,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         // すべてのデータベース操作を実行
         await executePromises();
       }
-      
+
       // 4. 結果を作成
       const results: GachaResult[] = selectedParrots.map(({ parrot, rarityType }) => ({
         parrot,
         rarityType,
         revealed: true // 最初から表示状態にする
       }));
-      
+
       // 5. 結果を表示 (待ち時間を短縮)
       setTimeout(() => {
         setGachaResults(results);
@@ -675,14 +675,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
     // 最大10回まで、かつ持っているチケット数を超えない
     setGachaCount(prev => Math.min(prev + 1, Math.min(maxGacha, tickets)));
   };
-  
+
   /**
    * ガチャ回数を減らす
    */
   const decreaseGachaCount = () => {
     setGachaCount(prev => Math.max(prev - 1, 1));
   };
-  
+
   /**
    * パロット詳細表示
    */
@@ -690,7 +690,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
     setDetailParrot(result);
     setShowDetail(true);
   };
-  
+
   /**
    * 詳細を閉じる
    */
@@ -698,7 +698,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
     setShowDetail(false);
     setDetailParrot(null);
   };
-  
+
   /**
    * 単一ガチャ結果を閉じる
    */
@@ -706,7 +706,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
     setShowingSingleResult(false);
     setCurrentSingleParrot(null);
   };
-  
+
   /**
    * ガチャを閉じる処理
    * 状態をリセットして閉じる
@@ -780,17 +780,17 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
    * ガチャ結果カードのコンポーネント
    * 個々のパロットカードを表示します
    */
-  const ResultCard: React.FC<{ 
-    result: GachaResult, 
-    index: number, 
-    onClick: () => void 
+  const ResultCard: React.FC<{
+    result: GachaResult,
+    index: number,
+    onClick: () => void
   }> = ({ result, onClick }) => {
     return (
       <motion.div
         key={result.parrot.parrot_id} // IDをユニークキーとして使用
         initial={{ scale: 0.8, opacity: 0 }}
-        animate={result.revealed ? { 
-          scale: 1, 
+        animate={result.revealed ? {
+          scale: 1,
           opacity: 1
         } : { scale: 0.8, opacity: 0.5 }}
         transition={{
@@ -812,20 +812,20 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
         {result.revealed ? (
           <div className="relative w-full h-full flex flex-col items-center justify-center p-1">
             {/* レアリティに応じた背景グラデーション */}
-            <div 
+            <div
               className="absolute inset-0 opacity-20"
               style={{
                 background: rarityConfigs[result.rarityType].bgGradient,
                 backgroundSize: '200% 100%',
               }}
             />
-            
+
             {/* パロット画像 */}
             <div className={`relative w-3/4 h-3/4 rounded-full overflow-hidden bg-gradient-to-r ${rarityConfigs[result.rarityType].colors} p-1`}>
               <div className="bg-white rounded-full w-full h-full flex items-center justify-center">
-                <Image 
-                  src={result.parrot.image_url || "/api/placeholder/64/64"} 
-                  alt={result.parrot.name} 
+                <Image
+                  src={result.parrot.image_url || "/api/placeholder/64/64"}
+                  alt={result.parrot.name}
                   width={64}
                   height={64}
                   className="w-full h-full object-contain p-1"
@@ -833,12 +833,12 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                 />
               </div>
             </div>
-            
+
             {/* パロット名 */}
             <div className="w-full text-center mt-1 text-xs font-medium truncate px-1">
               {result.parrot.name}
             </div>
-            
+
             {/* レアリティ表示（星の数） */}
             <div className="flex justify-center mt-1">
               {Array.from({ length: rarityConfigs[result.rarityType].stars }).map((_, i) => (
@@ -887,7 +887,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
               {/* エラー表示 */}
               {error ? (
                 <div className="py-8 text-center">
-                  <div 
+                  <div
                     className="text-red-500 text-xl mb-4"
                     role="alert"
                     aria-live="assertive"
@@ -909,24 +909,24 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                     background: "linear-gradient(135deg, #dbeafe, #ede9fe, #fce7f3)", // 淡い青紫ピンクのグラデーション
                     backgroundSize: '200% 200%',
                   }}></div>
-                  
+
                   <div className="relative z-10">
-                    <h3 
+                    <h3
                       id="gacha-modal-title"
                       className="text-xl font-bold mb-6 text-gray-800"
                     >
                       ガチャを回す
                     </h3>
-                    
+
                     <div className="mb-6">
-                      <p 
+                      <p
                         id="gacha-modal-description"
                         className="text-gray-700 mb-2"
                       >
                         現在のチケット: <span className="font-bold text-blue-600">{tickets}枚</span>
                       </p>
                     </div>
-                    
+
                     {/* クイックアクセスボタン */}
                     <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-6">
                       {[
@@ -951,26 +951,26 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                         </button>
                       ))}
                     </div>
-                    
+
                     {/* カスタム回数セレクター */}
                     <div className="mb-5">
                       <p className="text-gray-700 mb-2">カスタム回数</p>
-                      
+
                       <div className="flex items-center justify-center gap-4 mt-2">
-                        <button 
+                        <button
                           onClick={decreaseGachaCount}
                           disabled={gachaCount <= 1}
                           className={`w-10 h-10 rounded-full flex items-center justify-center ${gachaCount <= 1 ? 'bg-gray-200 text-gray-400' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'}`}
                         >
                           <ChevronLeft size={20} />
                         </button>
-                        
+
                         <div className="flex flex-col items-center">
                           <span className="text-3xl font-bold text-blue-600">{gachaCount}</span>
                           <span className="text-sm text-gray-500">回数</span>
                         </div>
-                        
-                        <button 
+
+                        <button
                           onClick={increaseGachaCount}
                           disabled={gachaCount >= maxGacha || gachaCount >= tickets}
                           className={`w-10 h-10 rounded-full flex items-center justify-center ${gachaCount >= maxGacha || gachaCount >= tickets ? 'bg-gray-200 text-gray-400' : 'bg-blue-100 text-blue-600 hover:bg-blue-200'}`}
@@ -979,16 +979,16 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                         </button>
                       </div>
                     </div>
-                    
+
                     <div className="flex flex-col gap-3">
-                      <button 
+                      <button
                         onClick={() => runMultiGacha(gachaCount)}
                         className="w-full py-3 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-lg hover:opacity-90 shadow-lg"
                       >
                         {gachaCount}回ガチャを回す
                       </button>
-                      
-                      <button 
+
+                      <button
                         onClick={handleCloseGacha}
                         className="w-full py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 mt-2"
                       >
@@ -1016,7 +1016,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                       backgroundSize: '200% 100%',
                     }}
                   />
-                  
+
                   <div className="relative z-10">
                     <motion.div
                       animate={{
@@ -1069,7 +1069,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                     <div className="py-8 px-4">
                       {/* パーティクルエフェクト */}
                       <Particles config={rarityConfigs[currentSingleParrot.rarityType]} />
-                      
+
                       {/* パロット表示部分 */}
                       <motion.div
                         animate={{
@@ -1097,9 +1097,9 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                           className={`w-48 h-48 mx-auto rounded-full flex items-center justify-center bg-gradient-to-r ${rarityConfigs[currentSingleParrot.rarityType].colors}`}
                         >
                           <div className="bg-white rounded-full p-2">
-                            <Image 
-                              src={currentSingleParrot.parrot.image_url || "/api/placeholder/120/120"} 
-                              alt={currentSingleParrot.parrot.name || "Rare Parrot"} 
+                            <Image
+                              src={currentSingleParrot.parrot.image_url || "/api/placeholder/120/120"}
+                              alt={currentSingleParrot.parrot.name || "Rare Parrot"}
                               width={120}
                               height={120}
                               className="w-32 h-32 object-contain"
@@ -1194,13 +1194,13 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
               ) : showDetail && detailParrot ? (
                 <div className="relative py-6">
                   {/* 閉じるボタン */}
-                  <button 
+                  <button
                     onClick={closeDetail}
                     className="absolute top-2 right-2 text-gray-600 hover:text-gray-900 p-2 z-20"
                   >
                     <X size={20} />
                   </button>
-                  
+
                   <div className="flex flex-col items-center text-center">
                     {/* 背景のグラデーション */}
                     <motion.div
@@ -1218,10 +1218,10 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                         backgroundSize: '200% 100%',
                       }}
                     />
-                    
+
                     {/* パーティクルエフェクト */}
                     <Particles config={rarityConfigs[detailParrot.rarityType]} />
-                    
+
                     <div className="relative z-10 max-w-md mx-auto px-4 py-2">
                       {/* パロット画像 */}
                       <motion.div
@@ -1238,9 +1238,9 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                       >
                         <div className={`w-40 h-40 rounded-full bg-gradient-to-r ${rarityConfigs[detailParrot.rarityType].colors} p-2 mx-auto`}>
                           <div className="bg-white rounded-full w-full h-full flex items-center justify-center">
-                            <Image 
-                              src={detailParrot.parrot.image_url || "/api/placeholder/120/120"} 
-                              alt={detailParrot.parrot.name} 
+                            <Image
+                              src={detailParrot.parrot.image_url || "/api/placeholder/120/120"}
+                              alt={detailParrot.parrot.name}
                               width={120}
                               height={120}
                               className="w-32 h-32 object-contain"
@@ -1249,7 +1249,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                           </div>
                         </div>
                       </motion.div>
-                      
+
                       {/* レアリティタイトル */}
                       <motion.div
                         animate={{
@@ -1263,12 +1263,12 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                       >
                         ✨ {rarityConfigs[detailParrot.rarityType].title} ✨
                       </motion.div>
-                      
+
                       {/* パロット名 */}
                       <div className="text-xl font-medium mb-4 text-center">
                         {detailParrot.parrot.name}
                       </div>
-                      
+
                       {/* スター表示 */}
                       <div className="flex justify-center gap-2 mb-4 text-center">
                         {Array.from({ length: rarityConfigs[detailParrot.rarityType].stars }).map((_, i) => (
@@ -1288,14 +1288,14 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                           </motion.div>
                         ))}
                       </div>
-                      
+
                       {/* パロット説明文（あれば表示） */}
                       {detailParrot.parrot.description && (
                         <div className="text-gray-600 mt-4 mb-6 max-w-xs mx-auto text-center px-2">
                           {detailParrot.parrot.description}
                         </div>
                       )}
-                      
+
                       {/* 閉じるボタン */}
                       <div className="flex justify-center">
                         <button
@@ -1312,17 +1312,17 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
               ) : showResult ? (
                 <div className="py-6 relative">
                   {/* 背景グラデーション */}
-                  <div 
+                  <div
                     className="absolute inset-0 rounded-xl"
                     style={{
                       background: "linear-gradient(135deg, #e0f2fe, #ddd6fe, #fbcfe8)",
                       backgroundSize: '200% 200%',
                     }}
                   />
-                  
+
                   <div className="relative z-10">
                     <h3 className="text-xl font-bold mb-6 text-center text-gray-800">ガチャ結果</h3>
-                    
+
                     {/* グリッド表示 */}
                     <div className="max-h-[80vh] overflow-y-auto overflow-x-hidden px-2">
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
@@ -1342,7 +1342,7 @@ const GachaAnimation: React.FC<GachaAnimationProps> = React.memo(({
                         ))}
                       </div>
                     </div>
-                    
+
                     {/* 完了ボタン */}
                     {allRevealed && (
                       <div className="flex justify-center mt-4">

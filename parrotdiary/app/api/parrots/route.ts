@@ -32,7 +32,7 @@ function getAllFiles(dirPath: string, arrayOfFiles: string[] = []): string[] {
 export async function GET() {
   const parrotsDir = path.join(process.cwd(), 'public/images');
   const allFiles = getAllFiles(parrotsDir);
-  
+
   const gifFiles = allFiles
     .filter(file => file.endsWith('.gif'))
     .map(file => {

@@ -17,12 +17,12 @@ export type AuthResponse = {
  */
 export const updatePassword = async (password: string): Promise<AuthResponse> => {
   const supabase = createClientComponentClient<Database>();
-  
+
   try {
-    
+
     // 現在のセッションを確認
     const { data: sessionData } = await supabase.auth.getSession();
-    
+
     if (!sessionData.session) {
       console.error("セッションが存在しません");
       return {
@@ -31,18 +31,18 @@ export const updatePassword = async (password: string): Promise<AuthResponse> =>
         message: 'セッションが無効です。再度パスワードリセットを依頼してください。'
       };
     }
-    
+
     // パスワード更新実行
-    const { data, error } = await supabase.auth.updateUser({ 
-      password 
+    const { data, error } = await supabase.auth.updateUser({
+      password
     });
-    
+
     if (error) {
       console.error("パスワード更新エラー:", error);
       throw error;
     }
-    
-    return { 
+
+    return {
       success: true,
       user: data.user,
       message: 'パスワードが正常に更新されました'
@@ -63,11 +63,11 @@ export const updatePassword = async (password: string): Promise<AuthResponse> =>
  */
 export const signOut = async (): Promise<AuthResponse> => {
   const supabase = createClientComponentClient<Database>();
-  
+
   try {
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
-    
+
     return { success: true };
   } catch (error: unknown) {
     console.error('サインアウトエラー:', error);

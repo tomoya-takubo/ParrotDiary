@@ -55,7 +55,7 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   /* Link要素用 */
-  text-decoration: none; 
+  text-decoration: none;
   color: inherit;
   font-size: inherit;
   font-family: inherit;
@@ -569,51 +569,51 @@
   .contentContainer {
     gap: 16px; /* 縦方向の間隔を縮小 */
   }
-  
+
   /* ヘッダー */
   .headerContainer {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
   }
-  
+
   .appTitle {
     font-size: 20px;
   }
-  
+
   .navButtons {
     width: 100%;
     justify-content: space-between;
   }
-  
+
   /* ボタン */
   .navButton, .primaryButton {
     padding: 6px 12px;
     font-size: 14px;
   }
-  
+
   /* カード共通 */
   .statusCard, .statsCard, .diaryContainer {
     padding: 16px;
   }
-  
+
   /* 統計カード */
   .statsGrid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  
+
   .statItem {
     padding: 0;
     border-left: none !important;
     border-bottom: 1px solid #e2e8f0;
     padding-bottom: 16px;
   }
-  
+
   .statItem:last-child {
     border-bottom: none !important;
   }
-  
+
   /* ガチャボタン */
   .gachaButton {
     display: flex;
@@ -621,7 +621,7 @@
     align-items: center;
     padding: 12px;
   }
-  
+
   .ticketContainer {
     position: static;
     transform: none;
@@ -630,7 +630,7 @@
     justify-content: center;
     background-color: rgba(255, 255, 255, 0.3);
   }
-    
+
   .gachaButtonContent {
     width: 100%;
     justify-content: center;
@@ -643,15 +643,15 @@
   .pageContainer {
     padding: 16px 12px;
   }
-  
+
   .wrapper {
     padding: 1rem 0.5rem;
   }
-  
+
   .title {
     font-size: 1.5rem;
   }
-  
+
   /* ナビゲーション */
   .navButtons {
     flex-wrap: wrap;
@@ -662,7 +662,7 @@
   .gachaButton {
     padding: 12px 8px;
   }
-  
+
   .ticketContainer {
     padding: 3px 12px;
   }

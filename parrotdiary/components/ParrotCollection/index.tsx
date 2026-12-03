@@ -41,27 +41,27 @@ export const ParrotCollection = () => {
     const fetchParrotImages = async () => {
       try {
         setIsLoading(true);
-        
+
         // 'parrots'フォルダからファイルリストを取得（パフォーマンス向上のため特定フォルダに限定）
         const { data, error } = await supabase.storage.from('Parrots').list('parrots');
-        
+
         if (error) throw error;
-        
+
         if (data && data.length > 0) {
           // GIFファイルのみをフィルタリング
           const gifFiles = data
             .filter(file => file.name.endsWith('.gif'))
             .map(file => `parrots/${file.name}`);
-          
+
           if (gifFiles.length > 0) {
             // ランダムに4つ選択
             const shuffled = [...gifFiles]
               .sort(() => Math.random() - 0.5)
               .slice(0, 4);
-            
+
             // 公開URLを取得して画像プリロード
             const urls = shuffled.map(path => getPublicUrl(path));
-            
+
             // 画像をプリロードしてから表示（UX向上のため）
             Promise.all(
               urls.map(url => {

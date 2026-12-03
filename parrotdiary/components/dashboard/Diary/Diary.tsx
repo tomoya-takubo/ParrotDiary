@@ -44,7 +44,7 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
    */
   const reloadData = useCallback(async () => {
     if (!authUser?.id) return;
-  
+
     try {
       // PCサイズの場合は6件、それ以外は3件を取得
       const limit = typeof window !== 'undefined' && window.innerWidth >= 1024 ? 6 : 3;
@@ -56,24 +56,24 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
         .eq('user_id', authUser.id)
         .order('recorded_at', { ascending: false })
         .limit(limit);
-  
+
       if (diaryError) throw diaryError;
-  
+
       const entriesWithTagsAndParrots: DiaryEntryType[] = [];
-  
+
       if (diaryData && diaryData.length > 0) {
         // 各エントリのパロット情報を取得
         const parrotPromises = diaryData.map(entry =>
           getEntryParrots(entry.entry_id as number)
         );
         const parrotResults = await Promise.all(parrotPromises);
-  
+
         // 各エントリのタグ情報を取得してデータを構築
         for (let i = 0; i < diaryData.length; i++) {
           const entry = diaryData[i];
           const parrots = Array.isArray(parrotResults[i]) ? parrotResults[i] : [];
           let tags: string[] = [];
-  
+
           try {
             // タグ使用履歴の取得
             const { data: tagUsages } = await supabase
@@ -81,22 +81,22 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
               .select('tag_id')
               .eq('entry_id', entry.entry_id as number)
               .eq('user_id', authUser.id);
-  
+
             const tagIds = tagUsages?.map(t => t.tag_id).filter(Boolean) || [];
-  
+
             // タグIDに対応するタグ名の取得
             if (tagIds.length > 0) {
               const { data: tagData } = await supabase
                 .from('tags')
                 .select('name')
                 .in('tag_id', tagIds);
-  
+
               tags = (tagData as { name: string }[]).map(t => t.name).filter(Boolean);
             }
           } catch (e) {
             console.error('タグ取得エラー:', e);
           }
-  
+
           // 完全な日記エントリデータを構築
           entriesWithTagsAndParrots.push({
             ...(entry as DiaryEntryType),
@@ -105,10 +105,10 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
           });
         }
       }
-  
+
       // 完成したデータをステートに設定
       setDiaryEntries(entriesWithTagsAndParrots);
-  
+
     } catch (err) {
       console.error('reloadData() 実行中のエラー:', err);
     }
@@ -140,43 +140,43 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
             .eq('user_id', authUser.id)
             .order('recorded_at', { ascending: false })
             .limit(limit);
-      
+
           if (diaryError) throw diaryError;
-      
+
           const entriesWithTagsAndParrots: DiaryEntryType[] = [];
-      
+
           if (diaryData && diaryData.length > 0) {
             const parrotPromises = diaryData.map(entry =>
               getEntryParrots(entry.entry_id as number)
             );
             const parrotResults = await Promise.all(parrotPromises);
-      
+
             for (let i = 0; i < diaryData.length; i++) {
               const entry = diaryData[i];
               const parrots = Array.isArray(parrotResults[i]) ? parrotResults[i] : [];
               let tags: string[] = [];
-      
+
               try {
                 const { data: tagUsages } = await supabase
                   .from('tag_usage_histories')
                   .select('tag_id')
                   .eq('entry_id', entry.entry_id as number)
                   .eq('user_id', authUser.id);
-      
+
                 const tagIds = tagUsages?.map(t => t.tag_id).filter(Boolean) || [];
-      
+
                 if (tagIds.length > 0) {
                   const { data: tagData } = await supabase
                     .from('tags')
                     .select('name')
                     .in('tag_id', tagIds);
-      
+
                   tags = (tagData as { name: string }[]).map(t => t.name).filter(Boolean);
                 }
               } catch (e) {
                 console.error('タグ取得エラー:', e);
               }
-      
+
               entriesWithTagsAndParrots.push({
                 ...(entry as DiaryEntryType),
                 tags,
@@ -184,9 +184,9 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
               });
             }
           }
-      
+
           setDiaryEntries(entriesWithTagsAndParrots);
-      
+
         } catch (err) {
           console.error('データ取得エラー:', err);
           setDiaryEntries([]);
@@ -214,7 +214,7 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', handleResize);
     }
-    
+
     // クリーンアップ関数
     return () => {
       if (typeof window !== 'undefined') {
@@ -277,7 +277,7 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
       hour: '2-digit',
       minute: '2-digit'
     });
-    
+
     // 新規作成用のモーダル状態を設定
     setModalState({
       isOpen: true,
@@ -318,16 +318,16 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
         <h2 className={styles.diaryTitle}>3行日記</h2>
         <div className={styles.diaryTools}>
           <span title="新規日記を作成">
-            <Edit2 
-              size={20} 
-              className={styles.diaryTool} 
+            <Edit2
+              size={20}
+              className={styles.diaryTool}
               onClick={() => authUser?.id ? openAddModal() : console.log('ログインが必要です')}
               style={!authUser?.id ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
             />
           </span>
           <span title="日記を検索">
-            <Search 
-              size={20} 
+            <Search
+              size={20}
               className={styles.diaryTool}
               onClick={() => {
                 if (authUser?.id) {
@@ -335,7 +335,7 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
                 } else {
                   console.log('ログインが必要です');
                 }
-              }} 
+              }}
               style={!authUser?.id ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
             />
           </span>
@@ -387,15 +387,15 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
                         const day = String(date.getDate()).padStart(2, '0');
                         const hours = String(date.getHours()).padStart(2, '0');
                         const minutes = String(date.getMinutes()).padStart(2, '0');
-                        
+
                         // 曜日の取得（日本語）
                         const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
                         const weekday = weekdays[date.getDay()];
-                        
+
                         // 日曜日か土曜日かに応じてクラス名を設定
-                        const weekdayClass = date.getDay() === 0 ? styles.sundayText : 
+                        const weekdayClass = date.getDay() === 0 ? styles.sundayText :
                                             date.getDay() === 6 ? styles.saturdayText : '';
-                        
+
                         return (
                           <>
                             {year}/{month}/{day}（<span className={weekdayClass}>{weekday}</span>） {hours}:{minutes}
@@ -436,7 +436,7 @@ const Diary: React.FC<DiaryProps> = ({ onSave }) => {
                             <div key={index} className={styles.parrotSlot}>
                               {entry.parrots && entry.parrots[index] ? (
                                 <div className={styles.parrotContainer}>
-                                  <Image 
+                                  <Image
                                     src={entry.parrots[index]}
                                     alt={`Parrot ${index + 1}`}
                                     width={32}

@@ -17,10 +17,10 @@ type AuthModalProps = {
 
 /**
  * 認証モーダルコンポーネント
- * 
+ *
  * ログイン、アカウント作成、パスワードリセットの機能を提供するモーダルウィンドウです。
  * Supabaseの認証システムと連携して動作します。
- * 
+ *
  * @param {boolean} isOpen - モーダルの表示状態
  * @param {Function} onClose - モーダルを閉じる際のコールバック関数
  */
@@ -35,13 +35,13 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [globalLoading, setGlobalLoading] = useState(false);
   const [isProcessingSuccess, setIsProcessingSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // フォームの状態
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  
+
   // エラーとフィードバック
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -127,7 +127,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const confirmClose = useCallback((): boolean => {
     // 成功処理中は閉じれないように
     if (isProcessingSuccess) return false;
-    
+
     // `hasFormInput` の結果を取得してから判定する
     if (!hasFormInput()) return true;
     return window.confirm('入力内容が破棄されます。よろしいですか？');
@@ -187,14 +187,14 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   /**
    * 認証フォーム送信時の処理を担当するメインハンドラー
-   * 
+   *
    * このメソッドは以下の認証処理を扱います：
    * - 新規ユーザー登録（サインアップ）
    * - 既存ユーザーのログイン（ログイン）
-   * 
+   *
    * 各処理では適切な入力検証を行い、Supabase認証およびデータベース操作を実行します。
    * エラー発生時は適切なエラーメッセージを表示し、成功時はダッシュボードへリダイレクトします。
-   * 
+   *
    * @param {React.FormEvent<HTMLFormElement>} e - フォーム送信イベント
    */
   const handleAuthSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -366,14 +366,14 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             // ストリーク情報の更新
             console.log('ストリーク更新処理開始:', data.user.id);
             const streakResult = await updateLoginStreak(data.user.id);
-            
+
             if (streakResult.success) {
               console.log('ストリーク更新成功:', {
                 currentStreak: streakResult.currentStreak,
                 maxStreak: streakResult.maxStreak,
                 isNewRecord: streakResult.isNewRecord
               });
-              
+
               if (streakResult.isNewRecord) {
                 console.log('🎉 新記録達成！');
               }
@@ -410,7 +410,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       // エラーメッセージの変換と表示
       const errorMessage = error instanceof Error ? error.message : '認証に失敗しました';
       let translatedError = translateAuthError(errorMessage);
-      
+
       // レート制限エラーを明示的に処理
       if (errorMessage.includes('429') || errorMessage.includes('Too Many Requests')) {
         translatedError = 'リクエスト回数の上限に達しました。しばらく時間をおいてから再度お試しください。';
@@ -433,23 +433,23 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const handleResetPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     console.log('パスワードリセット処理開始');
-    
+
     // 入力検証
     if (!validateEmail(email)) {
       console.log('メールバリデーション失敗');
       return;
     }
-    
+
     setIsLoading(true);
     setFormFeedback(null);
-    
+
     try {
       // 重要: 現在のURLのオリジンを使用するように修正
       // window.location.origin は現在のサイトのルートURLを取得
       // 例: https://parrot-diary.vercel.app
       const currentOrigin = window.location.origin;
       console.log('現在のオリジン:', currentOrigin);
-      
+
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${currentOrigin}/auth/reset-password`
       });
@@ -473,11 +473,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       }, 3000);
     } catch (error) {
       console.error('パスワードリセットエラー:', error);
-      
+
       // エラーメッセージの変換と表示
       const errorMessage = error instanceof Error ? error.message : '認証に失敗しました';
       let translatedError = translateAuthError(errorMessage);
-      
+
       // レート制限エラーを明示的に処理
       if (errorMessage.includes('429') || errorMessage.includes('Too Many Requests')) {
         translatedError = 'リクエスト回数の上限に達しました。しばらく時間をおいてから再度お試しください。';
@@ -506,7 +506,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const handleEscKey = (e: KeyboardEvent) => {
       // 成功処理中やローディング中はESCキーを無効化
       if (isProcessingSuccess || isLoading) return;
-      
+
       if (e.key === 'Escape') {
         handleClose();
       }
@@ -623,13 +623,13 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         aria-labelledby="modalTitle"
       >
         <div className={styles.modalCard}>
-          <div 
+          <div
             className={styles.modalContent}
             ref={modalContentRef}
             role="document"
           >
             <div className={styles.closeButton}>
-              <button 
+              <button
                 onClick={handleClose}
                 aria-label="モーダルを閉じる"
                 type="button"
@@ -731,7 +731,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                   </button>
                 </div>
                 {formFeedback && (
-                  <div 
+                  <div
                     className={`${styles.feedbackWrapper} ${formFeedback.type === 'success' ?
                       styles.feedbackSuccess :
                       styles.feedbackError
@@ -745,8 +745,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                     </div>
                   </div>
                 )}
-                <form 
-                  className={styles.form} 
+                <form
+                  className={styles.form}
                   onSubmit={handleAuthSubmit}
                   id="auth-panel"
                   role="tabpanel"
@@ -799,7 +799,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                       />
                       <button
                         type="button"
-                        className={styles.passwordIcon} 
+                        className={styles.passwordIcon}
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? "パスワードを隠す" : "パスワードを表示"}
                         aria-pressed={showPassword}
@@ -829,7 +829,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         />
                         <button
                           type="button"
-                          className={styles.passwordIcon} 
+                          className={styles.passwordIcon}
                           onClick={() => setShowPassword(!showPassword)}
                           aria-label={showPassword ? "パスワードを隠す" : "パスワードを表示"}
                           aria-pressed={showPassword}

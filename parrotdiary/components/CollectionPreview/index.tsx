@@ -176,7 +176,7 @@ const CollectionPreview = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const { data: parrotData, error: parrotError } = await supabase
         .from('parrots')
         .select(`
@@ -184,14 +184,14 @@ const CollectionPreview = () => {
           rarity:rarity_id(*),
           user_parrots(*)
         `);
-  
+
       if (parrotError) {
         console.error('パロットデータ取得エラー:', parrotError);
         setError('パロットデータの取得に失敗しました。');
         setLoading(false);
         return;
       }
-      
+
       if (parrotData && Array.isArray(parrotData)) {
         // 型安全な方法でデータを処理
         const processedParrots: Parrot[] = ((parrotData as unknown) as RawParrot[]).map((item: RawParrot, index: number) => {
@@ -223,10 +223,10 @@ const CollectionPreview = () => {
             ),
             tags: [], // タグ情報の初期化
           };
-        
+
           return parrot;
         });
-        
+
         // ユーザーがログインしている場合、パロットのタグ情報を取得
         if (userId) {
           try {
@@ -234,7 +234,7 @@ const CollectionPreview = () => {
               .from('user_parrots_tags')
               .select('*')
               .eq('user_id', userId);
-            
+
             if (tagsError) {
               console.error('パロットタグ取得エラー:', tagsError);
             } else if (tagsData && Array.isArray(tagsData)) {
@@ -243,7 +243,7 @@ const CollectionPreview = () => {
                 const parrotTags = tagsData.filter(tag => tag.parrot_id === parrot.parrot_id) as ParrotTag[];
                 parrot.tags = parrotTags;
               });
-                
+
               // すべてのユーザータグを取得して一意のタグリストを作成（フィルタリング用）
               const uniqueTags = [...new Set(tagsData.map(tag => tag.parrot_tag_name as string))].sort() as string[];
               setAllTags(uniqueTags);
@@ -252,14 +252,14 @@ const CollectionPreview = () => {
             console.error('パロットタグ取得例外:', error);
           }
         }
-                
+
         // 表示順でソート
         const sortedParrots = [...processedParrots].sort((a, b) => {
           const displayOrderA = typeof a.display_order === 'number' ? a.display_order : 0;
           const displayOrderB = typeof b.display_order === 'number' ? b.display_order : 0;
           return displayOrderA - displayOrderB;
         });
-        
+
         setParrots(sortedParrots);
       } else {
         setParrots([]);
@@ -278,19 +278,19 @@ const CollectionPreview = () => {
    */
   const loadAllTags = async (userId: string | null) => {
     if (!userId) return;
-    
+
     try {
       const { data, error } = await supabase
         .from('user_parrots_tags')
         .select('parrot_tag_name')
         .eq('user_id', userId)
         .order('parrot_tag_name');
-      
+
       if (error) {
         console.error('タグ取得エラー:', error);
         return;
       }
-      
+
       // 型アサーションを使用して、データを適切な型に変換
       // 重複を削除して一意のタグ名のみを抽出
       const uniqueTags = [...new Set(data?.map(tag => tag.parrot_tag_name as string) || [])] as string[];
@@ -315,14 +315,14 @@ const CollectionPreview = () => {
         return [...parrots].sort((a, b) => {
           if (!a.obtained) return 1;  // 未獲得は後ろへ
           if (!b.obtained) return -1;
-          
+
           // 現在のユーザーの獲得情報を取得
           const aObtainedInfo = a.user_parrots.find(up => up.user_id === currentUser);
           const bObtainedInfo = b.user_parrots.find(up => up.user_id === currentUser);
-          
+
           if (!aObtainedInfo) return 1;
           if (!bObtainedInfo) return -1;
-          
+
           try {
             // 獲得日時で並び替え（新しい順）
             const dateA = new Date(aObtainedInfo.obtained_at).getTime();
@@ -367,23 +367,23 @@ const CollectionPreview = () => {
     // ログインページへリダイレクト
     window.location.href = '/login';
   }, []);
-  
+
   /**
    * ページネーション制御関数
    * @param pageNumber 移動先のページ番号
    */
   const handlePageChange = useCallback((pageNumber: number) => {
     if (pageNumber < 1 || pageNumber > totalPages) return;
-    
+
     // まずコンテンツにローディング状態を適用
     const gridElement = document.querySelector('.' + styles.grid);
     if (gridElement) {
       gridElement.classList.add(styles.loading);
     }
-    
+
     // ページ番号を変更
     setCurrentPage(pageNumber);
-    
+
     // ローディング状態を解除
     setTimeout(() => {
       if (gridElement) {
@@ -420,16 +420,16 @@ const CollectionPreview = () => {
       // 獲得済みフィルター
       const obtainedMatch = showObtainedOnly ? parrot.obtained : true;
       // タグによるフィルター
-      const tagMatch = searchTag 
+      const tagMatch = searchTag
         ? parrot.tags && parrot.tags.some(tag => tag.parrot_tag_name === searchTag)
         : true;
-      
+
       return nameMatch && rarityMatch && obtainedMatch && tagMatch;
     });
 
   // フィルター適用後のパロットをさらに並び替え
   const sortedAndFilteredParrots = sortParrots(filteredParrots);
-  
+
   // 現在のページのパロットだけを表示
   const currentParrots = sortedAndFilteredParrots.slice(
     (currentPage - 1) * itemsPerPage,
@@ -451,11 +451,11 @@ const CollectionPreview = () => {
   // リサイズイベントのリスナー設定
   useEffect(() => {
     updateItemsPerPage(); // 初回のサイズ設定
-    
+
     const handleResize = () => {
       updateItemsPerPage();
     };
-    
+
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -466,14 +466,14 @@ const CollectionPreview = () => {
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
-      
+
       try {
         // AuthContextのユーザー情報を優先して使用
         if (!authLoading && user) {
           console.log('AuthContextからユーザー情報を取得:', user.id);
           setCurrentUser(user.id);
           setIsAuthenticated(true);
-          
+
           // カテゴリーとパロットデータを並行して読み込み
           await Promise.all([
             loadParrotData(user.id)
@@ -482,13 +482,13 @@ const CollectionPreview = () => {
           // AuthContextでユーザーが取得できない場合は、Supabaseから直接確認
           console.log('Supabaseから直接セッション確認');
           const { data: { session } } = await supabase.auth.getSession();
-          
+
           if (session?.user) {
             // すでにログイン済みの場合は、認証状態をすぐに設定
             console.log('Supabaseセッションからユーザー情報を取得:', session.user.id);
             setCurrentUser(session.user.id);
             setIsAuthenticated(true);
-            
+
             // カテゴリーとパロットデータを並行して読み込み
             await Promise.all([
               loadParrotData(session.user.id)
@@ -502,9 +502,9 @@ const CollectionPreview = () => {
         setLoading(false);
       }
     };
-    
+
     initializeData();
-    
+
     // 認証状態変更リスナー
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('認証状態変更イベント:', event);
@@ -521,7 +521,7 @@ const CollectionPreview = () => {
         loadParrotData(null);
       }
     });
-    
+
     return () => {
       authListener?.subscription.unsubscribe();
     };
@@ -548,7 +548,7 @@ const CollectionPreview = () => {
   useEffect(() => {
     const pages = Math.ceil(sortedAndFilteredParrots.length / itemsPerPage);
     setTotalPages(pages || 1); // 0の場合は1ページ
-    
+
     // ページ番号が範囲外になった場合、調整
     if (currentPage > pages && pages > 0) {
       setCurrentPage(pages);
@@ -559,7 +559,7 @@ const CollectionPreview = () => {
    * フィルターボタンコンポーネント
    */
   const FilterButton = () => (
-    <button 
+    <button
       className={styles.filterToggleButton}
       onClick={() => setShowFilterMenu(!showFilterMenu)}
       aria-expanded={showFilterMenu}
@@ -576,46 +576,46 @@ const CollectionPreview = () => {
     const getPageNumbers = () => {
       const pageNumbers = [];
       const maxVisiblePages = 5; // 表示するページボタンの最大数
-      
+
       let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
       const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-      
+
       if (endPage - startPage + 1 < maxVisiblePages) {
         startPage = Math.max(1, endPage - maxVisiblePages + 1);
       }
-      
+
       for (let i = startPage; i <= endPage; i++) {
         pageNumbers.push(i);
       }
-      
+
       return pageNumbers;
     };
-    
+
     return (
       <div className={styles.paginationContainer}>
         <div className={styles.paginationInfo}>
           全 {sortedAndFilteredParrots.length} アイテム中 {sortedAndFilteredParrots.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0} - {Math.min(currentPage * itemsPerPage, sortedAndFilteredParrots.length)} を表示
         </div>
-        
+
         <div className={styles.paginationControls}>
-          <button 
+          <button
             className={`${styles.paginationButton} ${currentPage === 1 ? styles.disabled : ''}`}
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
           >
             最初
           </button>
-          
-          <button 
+
+          <button
             className={`${styles.paginationButton} ${currentPage === 1 ? styles.disabled : ''}`}
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
           >
             <ChevronLeft size={16} />
           </button>
-          
+
           {getPageNumbers().map(number => (
-            <button 
+            <button
               key={number}
               className={`${styles.paginationButton} ${currentPage === number ? styles.active : ''}`}
               onClick={() => handlePageChange(number)}
@@ -623,16 +623,16 @@ const CollectionPreview = () => {
               {number}
             </button>
           ))}
-          
-          <button 
+
+          <button
             className={`${styles.paginationButton} ${currentPage === totalPages ? styles.disabled : ''}`}
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
           >
             <ChevronRight size={16} />
           </button>
-          
-          <button 
+
+          <button
             className={`${styles.paginationButton} ${currentPage === totalPages ? styles.disabled : ''}`}
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
@@ -640,10 +640,10 @@ const CollectionPreview = () => {
             最後
           </button>
         </div>
-        
+
         <div className={styles.itemsPerPageSelector}>
           <label htmlFor="itemsPerPage">1ページあたり: </label>
-          <select 
+          <select
             id="itemsPerPage"
             value={itemsPerPage}
             onChange={(e) => {
@@ -666,9 +666,9 @@ const CollectionPreview = () => {
   /**
    * パロット詳細モーダルコンポーネント
    */
-  const ParrotModal = ({ 
-    parrot, 
-    onClose, 
+  const ParrotModal = ({
+    parrot,
+    onClose,
     allParrots,
     parrots,
     setParrots
@@ -680,7 +680,7 @@ const CollectionPreview = () => {
     setParrots: React.Dispatch<React.SetStateAction<Parrot[]>>;
   }) => {
     const obtainInfo = parrot.user_parrots.find(up => up.user_id === currentUser);
-    
+
     // タグ関連の状態
     const [tags, setTags] = useState<ParrotTag[]>([]);
     const [loading, setLoading] = useState(false);
@@ -697,7 +697,7 @@ const CollectionPreview = () => {
     useEffect(() => {
       const fetchTags = async () => {
         if (!currentUser || !parrot.parrot_id) return;
-        
+
         setLoading(true);
         try {
           const { data, error } = await supabase
@@ -705,7 +705,7 @@ const CollectionPreview = () => {
             .select('*')
             .eq('user_id', currentUser)
             .eq('parrot_id', parrot.parrot_id);
-          
+
           if (error) {
             console.error('タグ取得エラー:', error);
             setTagError('タグ情報の取得に失敗しました');
@@ -719,7 +719,7 @@ const CollectionPreview = () => {
           setLoading(false);
         }
       };
-      
+
       fetchTags();
     }, [currentUser, parrot.parrot_id]);
 
@@ -727,19 +727,19 @@ const CollectionPreview = () => {
     useEffect(() => {
       const fetchFrequentTags = async () => {
         if (!currentUser) return;
-        
+
         try {
           // ユーザーの全タグを取得
           const { data, error } = await supabase
             .from('user_parrots_tags')
             .select('parrot_tag_name')
             .eq('user_id', currentUser);
-          
+
           if (error) {
             console.error('頻出タグ取得エラー:', error);
             return;
           }
-          
+
           if (data && Array.isArray(data)) {
             // タグの使用回数をカウント
             const tagCounts: { [key: string]: number } = {};
@@ -748,23 +748,23 @@ const CollectionPreview = () => {
               const tagName = tag.parrot_tag_name as string;
               tagCounts[tagName] = (tagCounts[tagName] || 0) + 1;
             });
-            
+
             // 使用頻度でソートして上位を取得
             const sortedTags: TagUsageCount[] = Object.entries(tagCounts)
-              .map(([parrot_tag_name, usage_count]) => ({ 
-                parrot_tag_name, 
-                usage_count 
+              .map(([parrot_tag_name, usage_count]) => ({
+                parrot_tag_name,
+                usage_count
               }))
               .sort((a, b) => b.usage_count - a.usage_count)
               .slice(0, 5); // 上位5つを表示
-            
+
             setFrequentTags(sortedTags);
           }
         } catch (error) {
           console.error('頻出タグ取得例外:', error);
         }
       };
-      
+
       fetchFrequentTags();
     }, [currentUser]); // 依存配列にはcurrentUserのみを指定
 
@@ -774,22 +774,22 @@ const CollectionPreview = () => {
     const addTag = async () => {
       if (!newTagName.trim()) return;
       if (!currentUser || !parrot.parrot_id) return;
-      
+
       // タグ名の長さを制限（たとえば30文字）
       if (newTagName.length > 30) {
         setTagError('タグ名は30文字以内にしてください');
         return;
       }
-      
+
       // 同じ名前のタグが既に存在するかチェック
       if (tags.some(tag => tag.parrot_tag_name.toLowerCase() === newTagName.trim().toLowerCase())) {
         setTagError('同じ名前のタグが既に存在します');
         return;
       }
-      
+
       setLoading(true);
       setTagError(null);
-      
+
       try {
         const { data, error } = await supabase
           .from('user_parrots_tags')
@@ -802,7 +802,7 @@ const CollectionPreview = () => {
             }
           ])
           .select();
-        
+
         if (error) {
           console.error('タグ追加エラー詳細:', error);
           setTagError(`タグの追加に失敗しました: ${error.message || 'エラーが発生しました'}`);
@@ -810,13 +810,13 @@ const CollectionPreview = () => {
           // モーダル内のタグリストを更新
           const newTagsData = data as ParrotTag[];
           setTags([...tags, ...newTagsData]);
-          
+
           // 新しく追加したタグ名を取得
           const newTagNames = newTagsData.map(tag => tag.parrot_tag_name);
-          
+
           // 入力欄をクリア
           setNewTagName('');
-          
+
           // 全体のタグリストを更新
           setAllTags(prevTags => {
             // 重複を避けるためフィルタリング
@@ -828,7 +828,7 @@ const CollectionPreview = () => {
             });
             return updatedTags.sort();
           });
-          
+
           // parrots配列も更新して画面に即時反映
           const updatedParrots = parrots.map(p => {
             if (p.parrot_id === parrot.parrot_id) {
@@ -840,7 +840,7 @@ const CollectionPreview = () => {
             }
             return p;
           });
-          
+
           // 親コンポーネントの状態を更新して絞り込み結果に反映
           setParrots(updatedParrots);
         }
@@ -858,26 +858,26 @@ const CollectionPreview = () => {
      */
     const removeTag = async (tagId: string) => {
       if (!currentUser) return;
-      
+
       setLoading(true);
-      
+
       try {
         const { error } = await supabase
           .from('user_parrots_tags')
           .delete()
           .eq('entry_id', tagId)
           .eq('user_id', currentUser);
-        
+
         if (error) {
           console.error('タグ削除エラー:', error);
           setTagError('タグの削除に失敗しました');
         } else {
           // 削除するタグの情報を取得
           const tagToRemove = tags.find(tag => tag.entry_id === tagId);
-          
+
           // モーダル内のタグリストを更新
           setTags(tags.filter(tag => tag.entry_id !== tagId));
-          
+
           if (tagToRemove) {
             // 1. パロットデータ全体の更新 - このタグを持つパロットから削除
             const updatedParrots = parrots.map(p => {
@@ -891,19 +891,19 @@ const CollectionPreview = () => {
               }
               return p;
             });
-            
+
             // 2. 親コンポーネントのパロット状態を更新（絞り込み結果に即時反映）
             setParrots(updatedParrots);
-            
+
             // 3. 全体のタグリスト更新（このタグが他で使われていなければリストから削除）
-            const isTagUsedElsewhere = updatedParrots.some(p => 
-              p.parrot_id !== parrot.parrot_id && 
+            const isTagUsedElsewhere = updatedParrots.some(p =>
+              p.parrot_id !== parrot.parrot_id &&
               p.tags?.some(t => t.parrot_tag_name === tagToRemove.parrot_tag_name)
             );
-            
+
             if (!isTagUsedElsewhere) {
               setAllTags(prevTags => prevTags.filter(t => t !== tagToRemove.parrot_tag_name));
-              
+
               // 4. 現在このタグで絞り込み中なら、絞り込みをクリア
               if (searchTag === tagToRemove.parrot_tag_name) {
                 setSearchTag(null);
@@ -925,17 +925,17 @@ const CollectionPreview = () => {
      */
     const handleTagClick = async (tagName: string) => {
       if (!currentUser || !parrot.parrot_id) return;
-      
+
       // 既に同じタグが付いていないか確認
       if (tags.some(tag => tag.parrot_tag_name.toLowerCase() === tagName.toLowerCase())) {
         setTagError('このタグは既に追加されています');
         setTimeout(() => setTagError(null), 3000);
         return;
       }
-      
+
       // 一時IDを作成（前回の実装と同様）
       const tempId = `temp-${Date.now()}`;
-      
+
       // 新しいタグオブジェクトを作成
       const newTag = {
         entry_id: tempId,
@@ -944,10 +944,10 @@ const CollectionPreview = () => {
         parrot_tag_name: tagName,
         executed_at: new Date().toISOString()
       };
-      
+
       // 即座にUIを更新
       setTags(prevTags => [...prevTags, newTag]);
-      
+
       // parrots配列も即座に更新
       const updatedParrots = parrots.map(p => {
         if (p.parrot_id === parrot.parrot_id) {
@@ -958,10 +958,10 @@ const CollectionPreview = () => {
         }
         return p;
       });
-      
+
       // 親コンポーネントの状態を更新して絞り込み結果に反映
       setParrots(updatedParrots);
-      
+
       // サーバー処理
       try {
         const { data, error } = await supabase
@@ -973,13 +973,13 @@ const CollectionPreview = () => {
             executed_at: new Date().toISOString()
           }])
           .select();
-        
+
         if (error) {
           console.error('タグ追加エラー:', error);
-          
+
           // エラー時は状態を元に戻す
           setTags(prevTags => prevTags.filter(t => t.entry_id !== tempId));
-          
+
           // parrots配列も元に戻す
           const revertedParrots = parrots.map(p => {
             if (p.parrot_id === parrot.parrot_id) {
@@ -1010,7 +1010,7 @@ const CollectionPreview = () => {
             if (p.parrot_id === parrot.parrot_id) {
               const updatedParrot = { ...p };
               if (updatedParrot.tags) {
-                updatedParrot.tags = updatedParrot.tags.map(tag => 
+                updatedParrot.tags = updatedParrot.tags.map(tag =>
                   tag.entry_id === tempId ? realTag : tag
                 );
               }
@@ -1029,10 +1029,10 @@ const CollectionPreview = () => {
         }
       } catch (error) {
         console.error('タグ追加例外:', error);
-        
+
         // エラー時は状態を元に戻す
         setTags(prevTags => prevTags.filter(t => t.entry_id !== tempId));
-        
+
         // parrots配列も元に戻す
         const revertedParrots = parrots.map(p => {
           if (p.parrot_id === parrot.parrot_id) {
@@ -1046,7 +1046,7 @@ const CollectionPreview = () => {
         });
 
         setParrots(revertedParrots);
-        
+
         setTagError('タグの追加中にエラーが発生しました');
       }
     };
@@ -1088,10 +1088,10 @@ const CollectionPreview = () => {
       // 獲得済みのパロットのみを対象にする
       const obtainedParrots = sortedAndFilteredParrots.filter(p => p.obtained);
       if (obtainedParrots.length <= 1) return;
-      
+
       const currentIndex = obtainedParrots.findIndex(p => p.parrot_id === parrot.parrot_id);
       if (currentIndex === -1) return;
-      
+
       const prevIndex = (currentIndex - 1 + obtainedParrots.length) % obtainedParrots.length;
       setSelectedParrot(obtainedParrots[prevIndex]);
     };
@@ -1103,10 +1103,10 @@ const CollectionPreview = () => {
       // 獲得済みのパロットのみを対象にする
       const obtainedParrots = sortedAndFilteredParrots.filter(p => p.obtained);
       if (obtainedParrots.length <= 1) return;
-      
+
       const currentIndex = obtainedParrots.findIndex(p => p.parrot_id === parrot.parrot_id);
       if (currentIndex === -1) return;
-      
+
       const nextIndex = (currentIndex + 1) % obtainedParrots.length;
       setSelectedParrot(obtainedParrots[nextIndex]);
     };
@@ -1128,10 +1128,10 @@ const CollectionPreview = () => {
     const frequentTagButtons = useMemo(() => {
       return frequentTags.map((tag) => {
         // 現在のタグリストから選択済みかどうかを判定
-        const isSelected = tags.some(t => 
+        const isSelected = tags.some(t =>
           t.parrot_tag_name.toLowerCase() === tag.parrot_tag_name.toLowerCase()
         );
-        
+
         // key に一意の識別子を含める（リストの変更でもコンポーネントを再利用できるように）
         return (
           // タグボタンを最適化
@@ -1162,17 +1162,17 @@ const CollectionPreview = () => {
           onClose();
         }
       };
-      
+
       window.addEventListener('keydown', handleKeyDown);
-      
+
       return () => {
         window.removeEventListener('keydown', handleKeyDown);
       };
     }, [parrot.parrot_id]);
 
     return (
-      <div 
-        className={styles.modalOverlay} 
+      <div
+        className={styles.modalOverlay}
         onClick={onClose}
         role="dialog"
         aria-modal="true"
@@ -1181,7 +1181,7 @@ const CollectionPreview = () => {
       >
         <div className={styles.modalNavigationWrapper}>
           {/* 左ナビゲーションボタン */}
-          <button 
+          <button
             className={`${styles.modalNavButton} ${styles.modalNavButtonLeft}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -1192,27 +1192,27 @@ const CollectionPreview = () => {
           >
             <ChevronLeft size={24} />
           </button>
-          
+
           {/* メインコンテンツ */}
-          <div 
-            className={`${styles.modalContent} ${getModalClass()}`} 
+          <div
+            className={`${styles.modalContent} ${getModalClass()}`}
             onClick={e => e.stopPropagation()}
             role="document"
             ref={modalContentRef}
             tabIndex={-1}
           >
-            <button 
-              className={styles.closeButton} 
+            <button
+              className={styles.closeButton}
               onClick={onClose}
               aria-label="パロット詳細を閉じる"
               type="button"
             >
               ×
             </button>
-            
+
             <div className={styles.modalHeader}>
               <div className={styles.modalIconWrapper}>
-                <ParrotIcon 
+                <ParrotIcon
                   imageUrl={parrot.image_url}
                   name={parrot.name}
                   obtained={parrot.obtained || false}
@@ -1221,13 +1221,13 @@ const CollectionPreview = () => {
               <div className={styles.modalInfo}>
                 {/* パロットナンバーを追加（表示順を優先） */}
                 <div className={styles.parrotNumber}>No.{parrot.display_order || parrotIndex + 1}</div>
-                <h2 
+                <h2
                   id="parrot-modal-title"
                   className={styles.modalTitle}
                 >
                   {parrot.name}
                 </h2>
-                <span 
+                <span
                   className={`${styles.rarityBadge} ${styles[`rarityBadge${parrot.rarity.abbreviation}`]}`}
                 >
                   {parrot.rarity.abbreviation}
@@ -1235,7 +1235,7 @@ const CollectionPreview = () => {
               </div>
             </div>
             <div className={styles.modalBody}>
-              <p 
+              <p
                 id="parrot-modal-description"
                 className={styles.description}
               >
@@ -1258,7 +1258,7 @@ const CollectionPreview = () => {
                   <div className={styles.notObtained}>まだ獲得していません</div>
                 )}
               </div>
-              
+
               {/* タグセクション */}
               {obtainInfo && (
                 <div className={styles.tagsSection}>
@@ -1278,7 +1278,7 @@ const CollectionPreview = () => {
                       <span>{tagError}</span>
                     </div>
                   )}
-                  
+
                   <div className={styles.tagInputContainer}>
                     <input
                       type="text"
@@ -1289,27 +1289,27 @@ const CollectionPreview = () => {
                       className={styles.tagInput}
                       disabled={loading}
                     />
-                    <button 
-                      onClick={addTag} 
+                    <button
+                      onClick={addTag}
                       className={styles.addTagButton}
                       disabled={loading || !newTagName.trim()}
                     >
                       追加
                     </button>
                   </div>
-                  
+
                   <div className={styles.tagsContainer}>
                     {tags.length === 0 ? (
                       <p className={styles.noTags}>タグはまだありません</p>
                     ) : (
                       tags.map((tag) => (
-                        <div 
-                          key={tag.entry_id} 
+                        <div
+                          key={tag.entry_id}
                           className={styles.tagItem}
                           onClick={() => removeTag(tag.entry_id)} // タグ全体のクリックで削除関数を呼び出す
                         >
                           <span className={styles.tagText}>{tag.parrot_tag_name}</span>
-                          <button 
+                          <button
                             className={styles.removeTagButton}
                             aria-label={`${tag.parrot_tag_name}を削除`}
                           >
@@ -1323,9 +1323,9 @@ const CollectionPreview = () => {
               )}
             </div>
           </div>
-          
+
           {/* 右ナビゲーションボタン */}
-          <button 
+          <button
             className={`${styles.modalNavButton} ${styles.modalNavButtonRight}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -1348,9 +1348,9 @@ const CollectionPreview = () => {
         <div className={styles.loadingSpinnerWrapper}>
           <div className={styles.loadingSpinner}></div>
           <div className={styles.loadingIconContainer}>
-            <Image 
-              src="/gif/parrots/60fpsparrot.gif" 
-              alt="Parrot Icon" 
+            <Image
+              src="/gif/parrots/60fpsparrot.gif"
+              alt="Parrot Icon"
               width={64}
               height={64}
               className={styles.loadingIcon}
@@ -1371,7 +1371,7 @@ const CollectionPreview = () => {
         <AlertCircle size={48} className={styles.errorIcon} />
         <h2>エラーが発生しました</h2>
         <p>{error}</p>
-        <button 
+        <button
           className={styles.retryButton}
           onClick={() => window.location.reload()}
         >
@@ -1385,7 +1385,7 @@ const CollectionPreview = () => {
     <div className={styles.container}>
       <div className={styles.titleSection}>
         <h1 className={styles.title}>パロットコレクション</h1>
-        
+
         {/* ダッシュボードに戻るボタン */}
         <button
           onClick={() => window.location.href = '/dashboard'}
@@ -1394,7 +1394,7 @@ const CollectionPreview = () => {
           ダッシュボードに戻る
         </button>
       </div>
-      
+
       {/* 未ログイン時のバナー */}
       {isAuthenticated === false && (
         <div className={styles.loginBanner}>
@@ -1410,7 +1410,7 @@ const CollectionPreview = () => {
           </button>
         </div>
       )}
-      
+
       <div className={styles.progressSection}>
         <div className={styles.progressInfo}>
           <div>
@@ -1424,13 +1424,13 @@ const CollectionPreview = () => {
           </div>
         </div>
         <div className={styles.progressBarContainer}>
-          <div 
-            className={styles.progressBar} 
+          <div
+            className={styles.progressBar}
             style={{ width: `${calculateCollectionProgress(parrots).percentage}%` }}
           />
         </div>
       </div>
-      
+
       <div className={styles.filterSection}>
         {/* モバイル表示時のフィルターボタン */}
         <div className={styles.mobileFilterToggle}>
@@ -1531,29 +1531,29 @@ const CollectionPreview = () => {
         )}
         </div>
       </div>
-      
+
       {/* ページネーション（上部） */}
       {totalPages > 1 && (
         <Pagination />
       )}
-      
+
       <div className={styles.grid}>
         {currentParrots.map((parrot, index) => (
-          <div 
-            key={parrot.parrot_id} 
+          <div
+            key={parrot.parrot_id}
             className={`
-              ${styles.parrotCard} 
-              ${parrot.obtained ? styles.obtained : ''} 
+              ${styles.parrotCard}
+              ${parrot.obtained ? styles.obtained : ''}
               ${parrot.obtained ? styles[`rarity${parrot.rarity.abbreviation}`] : styles.unobtained}
               ${!isAuthenticated ? styles.notLoggedIn : ''}
             `}
             onClick={() => handleParrotClick(parrot)}
-            title={!isAuthenticated ? "ログインして獲得したパロットを確認しよう" : 
+            title={!isAuthenticated ? "ログインして獲得したパロットを確認しよう" :
                    !parrot.obtained ? "まだ獲得していません" : parrot.name}
           >
             <div className={styles.iconWrapper}>
-              <ParrotIcon 
-                imageUrl={parrot.image_url} 
+              <ParrotIcon
+                imageUrl={parrot.image_url}
                 name={parrot.name}
                 obtained={isAuthenticated ? (parrot.obtained || false) : false}
               />
@@ -1563,7 +1563,7 @@ const CollectionPreview = () => {
               <div className={styles.parrotNameText}>
                 {formatParrotName(parrot.name)}
               </div>
-              <span 
+              <span
                 className={`${styles.rarityBadge} ${styles[`rarityBadge${parrot.rarity.abbreviation}`]}`}
               >
                 {parrot.rarity.abbreviation}
@@ -1581,7 +1581,7 @@ const CollectionPreview = () => {
                 </div>
               )}
             </div>
-            
+
             {/* 非ログイン時のロックアイコン */}
             {!isAuthenticated && (
               <div className={styles.lockOverlay}>
@@ -1591,18 +1591,18 @@ const CollectionPreview = () => {
           </div>
         ))}
       </div>
-      
+
       {/* ページネーション（下部） */}
       {totalPages > 1 && (
         <Pagination />
       )}
-      
+
       {/* 結果が0件の場合のメッセージ */}
       {sortedAndFilteredParrots.length === 0 && (
         <div className={styles.noResults}>
           <AlertCircle size={32} />
           <p>条件に一致するパロットが見つかりませんでした</p>
-          <button 
+          <button
             className={styles.resetButton}
             onClick={() => {
               setSearchQuery('');
@@ -1615,7 +1615,7 @@ const CollectionPreview = () => {
           </button>
         </div>
       )}
-      
+
       {selectedParrot && (
         <ParrotModal
           parrot={selectedParrot}

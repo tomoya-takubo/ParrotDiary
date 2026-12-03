@@ -12,7 +12,7 @@ export async function signUp(email: string, password: string): Promise<User> {
   if (users.find(u => u.email === email)) {
     throw new Error('このメールアドレスは既に登録されています');
   }
-  
+
   const newUser = { email, password };
   users.push(newUser);
   return newUser;

@@ -808,7 +808,7 @@
     grid-template-columns: repeat(2, 1fr); /* 2列 */
     gap: 20px; /* カード間の間隔を広げる */
   }
-  
+
   .diaryEntry {
     /* カードの区別を明確にする */
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
@@ -816,7 +816,7 @@
     display: flex;
     flex-direction: column;
   }
-  
+
   .entryContent {
     flex-grow: 1; /* 内容部分が伸びるようにする */
   }
@@ -835,20 +835,20 @@
   .diaryEntry {
     padding: 12px;
   }
-  
+
   .entryHeader {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
-  
+
   .entryTags {
     width: 100%;
     overflow-x: auto;
     padding-bottom: 4px;
     justify-content: flex-start;
   }
-  
+
   .parrotGif {
     width: 40px;
     height: 40px;
@@ -859,19 +859,19 @@
   .diaryContainer {
     padding: 16px;
   }
-  
+
   .diaryTitle {
     font-size: 18px;
   }
-  
+
   .entryLine {
     font-size: 14px;
   }
-  
+
   .entryTimestamp {
     font-size: 12px;
   }
-  
+
   /* タグコンテナの調整 */
   .entryTags {
     width: 100%;
@@ -885,17 +885,17 @@
     scrollbar-width: thin;
     scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
   }
-  
+
   /* スクロールバーをカスタマイズ */
   .entryTags::-webkit-scrollbar {
     height: 3px;
   }
-  
+
   .entryTags::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.2);
     border-radius: 3px;
   }
-  
+
   .entryTag {
     flex-shrink: 0; /* タグの縮小を防止 */
     white-space: nowrap; /* テキストを折り返さない */
@@ -913,7 +913,7 @@
     box-sizing: border-box;
     vertical-align: middle;
   }
-  
+
   .editButton {
     flex-shrink: 0; /* ボタンの縮小を防止 */
     font-size: 12px;
@@ -934,7 +934,7 @@
     width: 28px;
     height: 28px;
   }
-  
+
   .parrotGif {
     width: 28px;
     height: 28px;

@@ -15,34 +15,34 @@ const publicRoutes = [
 export async function middleware(request: NextRequest) {
   const res = NextResponse.next();
   const supabase = createMiddlewareClient({ req: request, res });
-  
+
   // セッションを取得
   const {
     data: { session },
   } = await supabase.auth.getSession();
 
   const { pathname } = request.nextUrl;
-  
+
   // 現在のパスがパブリックルートかどうかチェック
-  const isPublicRoute = publicRoutes.some(route => 
+  const isPublicRoute = publicRoutes.some(route =>
     pathname === route || pathname.startsWith(route + '/')
   );
-  
+
   // ランディングページ（ホーム）の特別処理
   const isLandingPage = pathname === '/';
-  
+
   // ユーザーが認証されていない場合
   if (!session) {
     // ダッシュボードや他の保護されたルートへのアクセスをブロック
     if (!isPublicRoute && !isLandingPage) {
       return NextResponse.redirect(new URL('/', request.url));
     }
-    
+
     // 認証されていないユーザーがホームページの「はじめる」を押した場合は処理なし
     // （クライアント側でログインモーダルを表示）
     return res;
   }
-  
+
   // ユーザーが認証済みの場合
   if (session) {
     // ログイン済みユーザーがランディングページのボタンを押した場合は
@@ -51,7 +51,7 @@ export async function middleware(request: NextRequest) {
       // ここは現在の実装どおり
       return res;
     }
-    
+
     // ログイン済みユーザーがログインページなどにアクセスした場合は
     // ダッシュボードにリダイレクト
     if (publicRoutes.some(route => pathname === route)) {
