@@ -4,14 +4,9 @@ import { ArrowRight, BookOpen, Gift } from 'lucide-react';
 import StartButton from '@/components/StartButton';
 import styles from '@/styles/Home.module.css';
 import { ParrotCollection } from '@/components/ParrotCollection';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-
-// Supabase クライアントの初期化
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 const getSingleGifUrl = (folder: string, fileName: string) => {
   return supabase.storage.from('Parrots').getPublicUrl(`${folder}/${fileName}`).data.publicUrl;

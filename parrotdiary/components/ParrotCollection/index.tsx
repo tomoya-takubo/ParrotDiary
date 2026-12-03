@@ -1,18 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import styles from '@/styles/Home.module.css';
 import Image from 'next/image';
-
-/**
- * Supabase関連の設定
- * - 環境変数からSupabaseの接続情報を取得
- * - クライアントインスタンスの作成
- */
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const supabase = createClient(supabaseUrl, supabaseKey);
 
 /**
  * 画像の公開URLを取得する関数

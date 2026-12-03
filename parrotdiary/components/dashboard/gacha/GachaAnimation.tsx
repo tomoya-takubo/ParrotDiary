@@ -3,17 +3,9 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import Image from 'next/image';
 import { useAuth } from '@/lib/AuthContext'; // 認証コンテキストをインポート
-
-/**
- * Supabaseクライアントの初期化
- * 環境変数からURLとAPIキーを取得
- */
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 /**
  * 現在の日本時間をISO形式で取得する関数
