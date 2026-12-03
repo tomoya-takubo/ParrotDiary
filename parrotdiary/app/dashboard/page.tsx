@@ -15,6 +15,13 @@ import Diary from '@/components/dashboard/Diary/Diary';
 import EditDiaryModal from '@/components/dashboard/modals/EditDiaryModal';
 import type { UserStatus } from '@/types';
 
+// ランクの閾値
+const RANK_THRESHOLDS = {
+  SILVER: 10,
+  GOLD: 30,
+  PLATINUM: 60
+};
+
 export default function Dashboard() {
   const router = useRouter();
   const supabase = createClientComponentClient();
@@ -34,13 +41,6 @@ export default function Dashboard() {
   });
   const [refreshKey, setRefreshKey] = useState(0);
   const [isLoadingUserStatus, setIsLoadingUserStatus] = useState<boolean>(true);
-
-  // ランクの閾値
-  const RANK_THRESHOLDS = {
-    SILVER: 10,
-    GOLD: 30,
-    PLATINUM: 60
-  };
 
   /**
    * ランクに応じたスタイル（アイコン・グラデーション）を返す
@@ -90,7 +90,7 @@ export default function Dashboard() {
     if (streak >= RANK_THRESHOLDS.GOLD) return 'ゴールド';
     if (streak >= RANK_THRESHOLDS.SILVER) return 'シルバー';
     return 'ブロンズ';
-  }, [RANK_THRESHOLDS.PLATINUM, RANK_THRESHOLDS.GOLD, RANK_THRESHOLDS.SILVER]);
+  }, []);
 
   /**
    * 合計XPからレベル情報を計算
