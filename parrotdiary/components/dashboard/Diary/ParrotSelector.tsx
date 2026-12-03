@@ -774,5 +774,52 @@ export const getEntryParrots = async (entryId: string | number): Promise<string[
   }
 };
 
+/**
+ * 複数の日記エントリーのパロット画像URLをまとめて取得する
+ * エントリー数に関係なく問い合わせは2回で済む
+ * @param entryIds 日記エントリーIDの配列
+ * @returns エントリーID（文字列）をキー、パロット画像URLの配列（position順）を値とするオブジェクト
+ */
+export const getParrotsForEntries = async (
+  entryIds: (string | number)[]
+): Promise<Record<string, string[]>> => {
+  const result: Record<string, string[]> = {};
+  const ids = entryIds.filter(Boolean).map(String);
+  if (ids.length === 0) return result;
+
+  // エントリーに関連付けられたパロットIDを一括取得
+  const { data: iconData, error: iconError } = await supabase
+    .from('diary_parrot_icons')
+    .select('entry_id, parrot_id, position')
+    .in('entry_id', ids)
+    .order('position', { ascending: true });
+
+  if (iconError) throw iconError;
+  if (!iconData || iconData.length === 0) return result;
+
+  // パロットIDから画像URLを一括取得
+  const parrotIds = [...new Set(iconData.map(icon => String(icon.parrot_id)))];
+  const { data: parrotData, error: parrotError } = await supabase
+    .from('parrots')
+    .select('parrot_id, image_url')
+    .in('parrot_id', parrotIds);
+
+  if (parrotError) throw parrotError;
+
+  const urlById = new Map<string, string>();
+  (parrotData || []).forEach(parrot => {
+    if (parrot.image_url) urlById.set(String(parrot.parrot_id), String(parrot.image_url));
+  });
+
+  iconData.forEach(icon => {
+    const url = urlById.get(String(icon.parrot_id));
+    if (!url) return;
+    const key = String(icon.entry_id);
+    (result[key] ||= []).push(url);
+  });
+
+  return result;
+};
+
 // 表示名をセット
 ParrotSelector.displayName = 'ParrotSelector';

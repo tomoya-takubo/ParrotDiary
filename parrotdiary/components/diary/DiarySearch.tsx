@@ -5,7 +5,7 @@ import diaryService, { DiaryEntry, TagWithCount } from '@/services/diaryService'
 import styles from './diary.module.css';
 import Image from 'next/image';
 import EditDiaryModal from '@/components/dashboard/modals/EditDiaryModal';
-import { getEntryParrots } from '@/components/dashboard/Diary/ParrotSelector';
+import { getParrotsForEntries } from '@/components/dashboard/Diary/ParrotSelector';
 import { supabase } from '@/lib/supabase';
 import { EditDiaryEntryType } from '@/types/diary';
 
@@ -20,10 +20,24 @@ interface ExtendedDiaryEntry extends DiaryEntry {
 interface DiarySearchProps {
   initialUserId?: string;
   onDataLoaded?: () => void;  // データロード完了時のコールバック
-  preloadData?: boolean;      // データ先読みモードかどうか
-  initialEntries?: ExtendedDiaryEntry[];  // 追加
-  initialTags?: TagWithCount[];          // 追加
 }
+
+/**
+ * 日記エントリーにパロット画像URLをまとめて付与する
+ * 取得に失敗した場合はパロットなしとして扱う
+ */
+const attachParrots = async (entries: DiaryEntry[]): Promise<ExtendedDiaryEntry[]> => {
+  let parrotsByEntry: Record<string, string[]> = {};
+  try {
+    parrotsByEntry = await getParrotsForEntries(entries.map(entry => entry.entry_id));
+  } catch (err) {
+    console.error('パロット情報の一括取得エラー:', err);
+  }
+  return entries.map(entry => ({
+    ...entry,
+    parrots: parrotsByEntry[String(entry.entry_id)] || []
+  }));
+};
 
 
 /**
@@ -32,18 +46,12 @@ interface DiarySearchProps {
  * @param props コンポーネントのプロパティ
  * @param props.initialUserId 初期ユーザーID
  * @param props.onDataLoaded データロード完了時のコールバック関数
- * @param props.preloadData データ先読みモードかどうか（デフォルト: false）
- * @param props.initialEntries 初期日記エントリー配列（デフォルト: []）
- * @param props.initialTags 初期タグ配列（デフォルト: []）
  * @param ref コンポーネントの参照
  * @returns 日記検索コンポーネント
  */
 const DiarySearch = forwardRef(({
   initialUserId,
-  onDataLoaded,
-  preloadData = false,
-  initialEntries = [],
-  initialTags = []
+  onDataLoaded
 }: DiarySearchProps, ref) => {
   const MAX_PARROTS = 5; // 最大パロット数
 
@@ -59,11 +67,11 @@ const DiarySearch = forwardRef(({
   const [showAllTags, setShowAllTags] = useState(false);
 
   // データ関連の状態
-  const [diaryEntries, setDiaryEntries] = useState<ExtendedDiaryEntry[]>(initialEntries);
-  const [allTags, setAllTags] = useState<TagWithCount[]>(initialTags);
-  const [isLoading, setIsLoading] = useState(initialEntries.length === 0);
+  const [diaryEntries, setDiaryEntries] = useState<ExtendedDiaryEntry[]>([]);
+  const [allTags, setAllTags] = useState<TagWithCount[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [dataInitialized, setDataInitialized] = useState(initialEntries.length > 0);
+  const [dataInitialized, setDataInitialized] = useState(false);
 
   // 編集モーダル用の状態
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -90,179 +98,92 @@ const DiarySearch = forwardRef(({
     getTags: () => allTags
   }));
 
+  // onDataLoadedは親の再描画のたびに変わりうるため、refで最新値を保持する
+  // （依存配列に入れると、親が再描画されるたびにデータを再取得してしまう）
+  const onDataLoadedRef = useRef(onDataLoaded);
+  useEffect(() => {
+    onDataLoadedRef.current = onDataLoaded;
+  });
+
   /**
-   * 初期データ取得（コンポーネントマウント時）
+   * 初期データ取得
+   * ユーザーIDが決まったときに1回だけ実行する
    */
   useEffect(() => {
-    // 既にデータが提供されている場合は取得処理をスキップ
-    if (initialEntries.length > 0 && initialTags.length > 0 && !preloadData) {
-      console.log('初期データが提供されているため、データ取得をスキップします');
-
-      // 重要な修正: パロット情報がない場合は再取得する
-      const needsParrottData = initialEntries.some(entry =>
-        !entry.parrots || entry.parrots.length === 0
-      );
-
-      if (needsParrottData && effectiveUserId) {
-        console.log('パロット情報が不足しているため、再取得します');
-        // 初期ロード時はローディング表示しない
-        fetchDataWithParrots(effectiveUserId, true);
-
-        // ここでデータの読み込み完了を通知（非同期処理の完了を待たない）
-        if (onDataLoaded) {
-          onDataLoaded();
-        }
-      } else {
-        // データが完全な場合はそのまま完了通知
-        if (onDataLoaded) {
-          onDataLoaded();
-        }
-      }
-      return;
-    }
+    // アンマウント後や再実行後に古い結果で状態を上書きしないためのフラグ
+    let cancelled = false;
 
     const fetchData = async () => {
       // ページから直接渡されたユーザーIDを優先して使用
-      let userId = effectiveUserId || user?.id;
+      const userId = effectiveUserId || user?.id;
 
       if (!userId) {
         try {
           // バックアップとしてSupabaseセッションから直接取得
           const { data: { session } } = await supabase.auth.getSession();
-          userId = session?.user?.id;
+          const sessionUserId = session?.user?.id;
+          if (cancelled) return;
 
-          // 取得できたIDを保存
-          if (userId) {
-            setEffectiveUserId(userId);
+          if (sessionUserId) {
+            // IDが変わるとこのuseEffectが再実行され、そこでデータを取得する
+            setEffectiveUserId(sessionUserId);
+            return;
           }
         } catch (error) {
           console.error('Supabaseセッション取得エラー:', error);
         }
-      }
 
-      if (!userId) {
+        if (cancelled) return;
         console.error('有効なユーザーIDが見つかりません');
         setError('認証情報を取得できませんでした。再度ログインしてください。');
         setIsLoading(false);
         return;
       }
 
-      console.log('DiarySearch: データ取得開始 - ユーザーID:', userId);
-
       try {
         setIsLoading(true);
         setError(null);
 
-        // Supabaseサービスを使って日記データを取得
-        // 重要：user!.id ではなく userId を使用
-        const diaryResponse = await diaryService.getUserDiaryEntries(userId);
+        // 日記・タグを並行して取得し、パロット情報はまとめて付与する
+        const [diaryResponse, tagsResponse] = await Promise.all([
+          diaryService.getUserDiaryEntries(userId),
+          diaryService.getUserTags(userId)
+        ]);
+        const entriesWithParrots = await attachParrots(diaryResponse);
+        if (cancelled) return;
 
-        // パロット情報を持つ拡張エントリーとして初期化
-        const extendedEntries: ExtendedDiaryEntry[] = diaryResponse.map(entry => ({
-          ...entry,
-          parrots: [] // 初期値として空配列を設定
-        }));
-
-        // 一時的にエントリーを設定
-        setDiaryEntries(extendedEntries);
-
-        // タグデータを取得 - userId を使用
-        const tagsResponse = await diaryService.getUserTags(userId);
         setAllTags(tagsResponse);
-
-        // 各エントリーのパロット情報を取得
-        const entriesWithParrots = await Promise.all(
-          extendedEntries.map(async (entry) => {
-            try {
-              const entryId = String(entry.entry_id);
-              const parrotUrls = await getEntryParrots(entryId);
-              return {
-                ...entry,
-                parrots: Array.isArray(parrotUrls) ? parrotUrls : []
-              };
-            } catch (err) {
-              console.error(`エントリー ${entry.entry_id} のパロット取得エラー:`, err);
-              return entry;
-            }
-          })
-        );
-
-        // パロット情報を含むエントリーで更新
         setDiaryEntries(entriesWithParrots);
         setDataInitialized(true);
-
-        // データ読み込み完了のコールバックを呼び出し
-        if (onDataLoaded) {
-          console.log('データ読み込み完了 - コールバック呼び出し');
-          onDataLoaded();
-        }
-
+        onDataLoadedRef.current?.();
       } catch (error) {
+        if (cancelled) return;
         console.error('データの取得に失敗しました:', error);
         setError('データの読み込み中にエラーが発生しました。再度お試しください。');
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     fetchData();
-  }, [user, effectiveUserId, onDataLoaded, initialEntries.length, initialTags.length, preloadData]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [effectiveUserId, user?.id]);
 
   /**
    * パロット情報を含むデータ再取得関数
    * 編集や削除後のデータ更新に使用
    * @param userId ユーザーID
-   * @param isInitialLoad 初期ロード中かどうか（ローディング表示の制御用）
    */
-  const fetchDataWithParrots = async (userId: string, isInitialLoad = false) => {
+  const fetchDataWithParrots = async (userId: string) => {
     try {
-      // isInitialLoad=falseの場合にのみローディング状態を表示
-      if (!isInitialLoad) {
-        setIsLoading(true);
-      }
-
-      // 日記エントリーを取得
-      let diaryResponse;
-
-      if (isInitialLoad && diaryEntries.length > 0) {
-        // 既存のエントリーを再利用（既にExtendedDiaryEntry型）
-        diaryResponse = diaryEntries;
-      } else {
-        // 新しくエントリーを取得（DiaryEntry型）
-        diaryResponse = await diaryService.getUserDiaryEntries(userId);
-      }
-
-      // パロット情報の取得処理
-      const entriesWithParrots = await Promise.all(
-        diaryResponse.map(async (entry) => {
-          // ここで型を明示的に扱う
-          const currentEntry = entry as ExtendedDiaryEntry;
-
-          // 既にパロット情報があるか確認
-          if (currentEntry.parrots && currentEntry.parrots.length > 0) {
-            return currentEntry;
-          }
-
-          try {
-            const entryId = String(entry.entry_id);
-            const parrotUrls = await getEntryParrots(entryId);
-            return {
-              ...entry,
-              parrots: Array.isArray(parrotUrls) ? parrotUrls : []
-            } as ExtendedDiaryEntry;
-          } catch (err) {
-            console.error(`エントリー ${entry.entry_id} のパロット取得エラー:`, err);
-            return {
-              ...entry,
-              parrots: []
-            } as ExtendedDiaryEntry;
-          }
-        })
-      );
-
+      setIsLoading(true);
+      const diaryResponse = await diaryService.getUserDiaryEntries(userId);
+      const entriesWithParrots = await attachParrots(diaryResponse);
       setDiaryEntries(entriesWithParrots);
       setDataInitialized(true);
-
     } catch (error) {
       console.error('データの再取得に失敗しました:', error);
       setError('データの更新中にエラーが発生しました。再度お試しください。');
@@ -756,11 +677,6 @@ const DiarySearch = forwardRef(({
   };
 
   const [pageSizeOptions] = useState(getPageSizeOptions());
-
-  // preloadDataモードの場合は何も表示しない（先読み用）
-  if (preloadData) {
-    return null;
-  }
 
   return (
     <>

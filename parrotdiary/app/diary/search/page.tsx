@@ -1,22 +1,12 @@
 "use client"
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import DiarySearch from '@/components/diary/DiarySearch';
 import { useAuth } from '@/lib/AuthContext';
 import styles from './styles.module.css';
 import Image from 'next/image';
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
-import { ExtendedDiaryEntry, TagWithCount } from '@/services/diaryService';
-
-/**
- * DiarySearchコンポーネントへの参照用インターフェース
- */
-interface DiarySearchRef {
-  isDataLoaded: () => boolean;
-  getEntries: () => ExtendedDiaryEntry[];
-  getTags: () => TagWithCount[];
-}
 
 /**
  * 日記検索ページのメインコンポーネント
@@ -35,11 +25,13 @@ export default function DiarySearchPage() {
   const [dataLoaded, setDataLoaded] = useState(false);         // データ読み込み完了フラグ
   const [minLoadingTimeElapsed, setMinLoadingTimeElapsed] = useState(false); // 最低表示時間経過フラグ
 
-  // DiarySearchコンポーネントへの参照
-  const diarySearchRef = useRef<DiarySearchRef | null>(null);
-
   // 両方の条件（データロード完了 AND 最低表示時間経過）が満たされるまでローディング画面を表示
   const shouldShowLoading = loading || !effectiveUserId || !dataLoaded || !minLoadingTimeElapsed;
+
+  // DiarySearchからのデータ読み込み完了通知
+  const handleDataLoaded = useCallback(() => {
+    setDataLoaded(true);
+  }, []);
 
   /**
    * ユーザー認証とセッション状態の初期化
@@ -135,65 +127,47 @@ export default function DiarySearchPage() {
   }, [loading, effectiveUserId, router]);
 
   /**
-   * ローディング画面のレンダリング
+   * ローディング画面
    */
-  if (shouldShowLoading) {
-    return (
-      <div style={{ position: 'relative', minHeight: '100vh' }}>
-        <div className={styles.loadingContainer}>
-          <div className={styles.loadingSpinnerWrapper}>
-            <div className={styles.loadingSpinner}></div>
-            <div className={styles.loadingIconContainer}>
-              <Image
-                src="/gif/parrots/60fpsparrot.gif"
-                alt="Parrot Icon"
-                width={64}
-                height={64}
-                className={styles.loadingIcon}
-              />
-            </div>
-          </div>
-          <p className={styles.loadingText}>日記データを読み込み中...</p>
-          <p className={styles.loadingSubtext}>お気に入りの日記がもうすぐ表示されます</p>
-        </div>
-
-        {/* 不可視のDiarySearchコンポーネントを背後でレンダリングしてデータを先読み */}
-        {effectiveUserId && (
-          <div style={{ visibility: 'hidden', position: 'absolute', left: '-9999px', height: '0px', overflow: 'hidden' }}>
-            <DiarySearch
-              initialUserId={effectiveUserId}
-              ref={diarySearchRef}
-              onDataLoaded={() => {
-                console.log('DiarySearch: データロード完了通知を受信');
-                setDataLoaded(true);
-              }}
-              preloadData={true}
+  const loadingScreen = (
+    <div style={{ position: 'relative', minHeight: '100vh' }}>
+      <div className={styles.loadingContainer}>
+        <div className={styles.loadingSpinnerWrapper}>
+          <div className={styles.loadingSpinner}></div>
+          <div className={styles.loadingIconContainer}>
+            <Image
+              src="/gif/parrots/60fpsparrot.gif"
+              alt="Parrot Icon"
+              width={64}
+              height={64}
+              className={styles.loadingIcon}
             />
           </div>
-        )}
+        </div>
+        <p className={styles.loadingText}>日記データを読み込み中...</p>
+        <p className={styles.loadingSubtext}>お気に入りの日記がもうすぐ表示されます</p>
       </div>
-    );
+    </div>
+  );
+
+  // ユーザーIDが決まるまではローディング画面のみ（未認証なら上のuseEffectでリダイレクト）
+  if (!effectiveUserId) {
+    return loadingScreen;
   }
 
   /**
-   * メインコンテンツのレンダリング
-   * ユーザーIDがある場合のみ日記検索コンポーネントを表示
+   * DiarySearchは1つだけ生成し、読み込み中はローディング画面の裏で非表示にしておく
+   * （表示に切り替えても作り直さないので、データの再取得が発生しない）
    */
-  if (effectiveUserId) {
-    // diarySearchRefから取得したデータを新しいコンポーネントインスタンスに渡す
-    return (
-      <DiarySearch
-        initialUserId={effectiveUserId}
-        preloadData={false}
-        // 重要: ここでデータが本当に完全に読み込まれたことを確認する
-        initialEntries={diarySearchRef.current?.isDataLoaded() ? (diarySearchRef.current?.getEntries() || []) : []}
-        initialTags={diarySearchRef.current?.isDataLoaded() ? (diarySearchRef.current?.getTags() || []) : []}
-      />
-    );
-  }
-
-  /**
-   * 未認証時のフォールバック表示
-   */
-  return <div className={styles.loadingContainer}>リダイレクト中...</div>;
+  return (
+    <>
+      {shouldShowLoading && loadingScreen}
+      <div style={shouldShowLoading ? { display: 'none' } : undefined}>
+        <DiarySearch
+          initialUserId={effectiveUserId}
+          onDataLoaded={handleDataLoaded}
+        />
+      </div>
+    </>
+  );
 }
